@@ -142,11 +142,19 @@ public final class UiSchema {
     }
 
     /** 显示：跟性能/外观有关。 */
-    public static final Group DISPLAY = new Group("display", "显示", "屏幕刷新率", new Item[]{
+    public static final Group DISPLAY = new Group("display", "显示", "屏幕刷新率与播放", new Item[]{
             sw("强制高刷",
                     "让红果跑满屏幕刷新率，滑动更跟手",
                     null,
                     HookPrefs.KEY_REFRESH),
+            sw("解锁 1080P 画质",
+                    "画质列表里追加最高档（字节播放器公开 SDK）",
+                    null,
+                    "play.quality"),
+            sw("默认 1.5x 倍速",
+                    "播放器首次设置时生效，之后可手动调速",
+                    null,
+                    "play.speed"),
     });
 
     /** 一级页面按这个顺序显示。 */

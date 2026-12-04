@@ -81,6 +81,9 @@ public final class HookPrefs {
             "purify.mine",
             // 显示（跟 scope 走：红果可能锁 60，漫剧不一定）
             KEY_REFRESH,
+            // 播放调优
+            "play.quality",
+            "play.speed",
     };
 
     /** 是否分应用配置。 */
