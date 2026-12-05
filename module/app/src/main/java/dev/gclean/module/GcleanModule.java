@@ -48,6 +48,7 @@ public class GcleanModule extends XposedModule {
         GcleanLog.attach(this);
         HookPrefs.attach(this);
         mProcessName = param.getProcessName();
+        GcleanLog.i("onModuleLoaded: proc=" + mProcessName);
         GcleanLog.i(BUILD_TAG + " loaded in " + mProcessName
                 + ", framework=" + getFrameworkName() + " " + getFrameworkVersion()
                 + ", api=" + getApiVersion());
@@ -206,6 +207,7 @@ public class GcleanModule extends XposedModule {
                 Object app = m.invoke(null);
                 if (app instanceof android.content.Context) {
                     HookPrefs.attachContext((android.content.Context) app);
+                    GcleanLog.attachContext((android.content.Context) app);
                 }
             } catch (Throwable t) {
                 GcleanLog.d("延迟拿 Context 失败: " + t);
