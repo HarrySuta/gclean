@@ -1,7 +1,6 @@
 package dev.gclean.module;
 
 import android.content.Context;
-import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 
@@ -47,10 +46,8 @@ public final class HookPrefs {
 
     public static final String FILE = "gclean.conf";
 
-    public static final String KEY_SEPARATE = "separate";
     public static final String KEY_TABS_HIDDEN = "tabs_hidden";
     public static final String KEY_REFRESH = "refresh";
-    public static final String KEY_HIDE_ICON = "hide_icon";
 
     /** 共用配置的 scope 名。 */
     public static final String SCOPE_SHARED = "shared";
@@ -87,11 +84,9 @@ public final class HookPrefs {
     };
 
     /** 是否分应用配置。 */
-    public static volatile boolean separate = false;
     /** 强制高刷。 */
     public static volatile boolean refresh = true;
     /** 隐藏桌面图标。 */
-    public static volatile boolean hideIcon = false;
     /** 要隐藏的底部 tab 文案。 */
     public static final Set<String> hiddenTabs = ConcurrentHashMap.newKeySet();
 
@@ -289,10 +284,6 @@ public final class HookPrefs {
     }
 
     private static void apply(Map<String, String> raw) {
-        // separate 是全局开关，只能读裸键（走 value() 会用上一次的 separate 值，自引用）
-        separate = "1".equals(raw.get(KEY_SEPARATE));
-        refresh = bool(raw, KEY_REFRESH, true);
-        hideIcon = bool(raw, KEY_HIDE_ICON, false);
 
         for (String key : SWITCH_KEYS) {
             switches.put(key, bool(raw, key, true));

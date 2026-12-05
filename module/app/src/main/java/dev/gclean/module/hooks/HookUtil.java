@@ -190,11 +190,6 @@ final class HookUtil {
     }
 
     /** 批量的 {@link #hookReturnFalse}。 */
-    static int hookFalse(XposedInterface xposed, ClassLoader cl, String className,
-                         String methodName, String id) {
-        return hookReturnFalse(xposed, methodOf(load(cl, className), methodName), id);
-    }
-
     /**
      * 让方法返回 false，但**每次都读开关**——面板关掉后立即放行。
      *

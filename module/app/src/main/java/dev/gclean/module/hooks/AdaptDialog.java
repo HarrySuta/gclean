@@ -20,7 +20,6 @@ import android.widget.TextView;
 import java.lang.reflect.Field;
 import java.util.Map;
 
-import dev.gclean.module.Constants;
 import dev.gclean.module.GcleanLog;
 import dev.gclean.module.HookRegistry;
 

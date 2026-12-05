@@ -34,7 +34,6 @@ public final class FloatCleanHook {
     /** 老式「一键领」挂件入口。 */
     private static final String CLS_PENDANT_TIPS = "com.bytedance.ug.sdk.novel.pendant.PendantFloatTipsServiceImpl";
     /** 首页悬浮窗（继续看旧实现）。 */
-    private static final String CLS_MAIN_FLOAT = "com.dragon.read.pages.main.z";
     /**
      * 首页悬浮窗类候选。红果短剧是 {@code z}；漫剧同包下没有单字母类，
      * 真实名未确认，逐个试——{@code h(Activity)} 找不到就跳过，无害。
@@ -61,8 +60,6 @@ public final class FloatCleanHook {
             "com.dragon.read.polaris.cold.start.qQgGq",  // 红果漫剧
     };
 
-    /** 增长条入口方法名，7.4.x 只剩这两个（漫画引导已被宿主删除）。 */
-    private static final String[] GROWTH_ENTRIES = {"m", "tryShowLowTakeCashFloatingView"};
 
     private FloatCleanHook() {
     }

@@ -1,6 +1,5 @@
 package dev.gclean.module.hooks;
 
-import dev.gclean.module.HookPrefs;
 import dev.gclean.module.GcleanLog;
 import io.github.libxposed.api.XposedInterface;
 

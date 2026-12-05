@@ -33,7 +33,6 @@ public final class PlaySpeedHook {
     /** 目标倍速。 */
     private static final float TARGET = 1.5f;
     /** 起播时宿主写的原始值。 */
-    private static final float ORIGINAL = 1.0f;
 
     private static volatile boolean sLogged;
     private static volatile boolean sApplied;

@@ -1,6 +1,5 @@
 package dev.gclean.module.hooks;
 
-import android.content.Intent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -118,33 +117,6 @@ public final class BottomTabHook {
      * <p>注入代码跑在宿主进程里，拿到的 Context 是宿主 Activity，属于「前台进程」，
      * 不受 Android 10+ 后台启动 Activity 的限制。
      */
-    private static void attachLongPress(Object button) {
-        try {
-            Method getView = button.getClass().getMethod("getView");
-            getView.setAccessible(true);
-            Object view = getView.invoke(button);
-            if (!(view instanceof View)) {
-                return;
-            }
-            ((View) view).setOnLongClickListener(v -> {
-                try {
-                    Intent intent = new Intent();
-                    intent.setClassName(Constants.MODULE_PKG, Constants.SETTINGS_CLASS);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    v.getContext().startActivity(intent);
-                    return true;
-                } catch (Throwable t) {
-                    GcleanLog.d("长按打开设置页失败: " + t);
-                    return false;
-                }
-            });
-            GcleanLog.i("底部导航: 已给「" + ENTRY_TAB + "」挂上长按入口");
-        } catch (Throwable t) {
-            GcleanLog.d("挂长按入口失败: " + t);
-        }
-    }
-
-    /** 从 tab 按钮对象拿到它 View 上的文字。 */
     private static String labelOf(Object button) {
         if (button == null) {
             return null;

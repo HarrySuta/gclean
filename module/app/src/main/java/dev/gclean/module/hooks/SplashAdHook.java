@@ -7,7 +7,6 @@ import java.lang.reflect.Modifier;
 import java.util.Set;
 
 import dev.gclean.module.dex.DexIndex;
-import dev.gclean.module.HookPrefs;
 import dev.gclean.module.GcleanLog;
 import io.github.libxposed.api.XposedInterface;
 

@@ -159,15 +159,6 @@ public final class UiSchema {
     /** 一级页面按这个顺序显示。 */
     public static final Group[] GROUPS = {AD, PURIFY, TABS, DISPLAY};
 
-    public static Group byId(String id) {
-        for (Group g : GROUPS) {
-            if (g.id.equals(id)) {
-                return g;
-            }
-        }
-        return null;
-    }
-
     /** 该组里「当前宿主支持」的项数——为 0 时一级卡片显示"当前版本不支持"。 */
     public static int supportedCount(Group group, Capability capChecker) {
         int n = 0;

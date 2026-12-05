@@ -51,11 +51,6 @@ public final class AdConfigRewriter {
      * 结果信息流里每条广告请求/响应模型都要被深遍历一次（实测 8 秒内 1115 次），
      * 纯属浪费。不在名单里的类仍有一次浅层字段名兜底，不会漏。
      */
-    private static final String[] CONFIG_PKG_PREFIX = {
-            "com.dragon.read.base.ssconfig.",
-            "com.bytedance.tomato.onestop.config.",
-    };
-
     /** 用于识别"这是不是一个可能包着广告配置的容器类"的字段名。 */
     private static final String[] CONTAINER_FIELDS = {
             "adSdkConfig",

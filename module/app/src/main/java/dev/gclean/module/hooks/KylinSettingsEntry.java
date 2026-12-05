@@ -44,7 +44,6 @@ public final class KylinSettingsEntry {
     private static final String ID_RECYCLER = "kz";
     private static final String ID_TITLE = "title";
     private static final String ID_ARROW = "d_";
-    private static final String ID_SUB = "dwn";
 
     /** 插过的容器打个标记，避免重复插入。 */
     private static final int TAG_INSERTED = 0x7F5E0010;

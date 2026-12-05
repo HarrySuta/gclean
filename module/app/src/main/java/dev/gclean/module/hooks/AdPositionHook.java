@@ -188,7 +188,4 @@ public final class AdPositionHook {
         return null;
     }
 
-    public static String stats() {
-        return "拦截 " + sBlocked.get() + " 次 / 查询 " + sSeen.get() + " 次非拦截位置";
-    }
 }
