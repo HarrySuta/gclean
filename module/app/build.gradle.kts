@@ -54,6 +54,11 @@ android {
         }
     }
 
+    buildFeatures {
+        // 模块 App 的版本号要读 BuildConfig.VERSION_NAME（README/诊断同源）
+        buildConfig = true
+    }
+
     packaging {
         resources {
             excludes += setOf("META-INF/LICENSE*", "META-INF/*.version", "kotlin/**")

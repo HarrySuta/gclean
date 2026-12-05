@@ -68,6 +68,11 @@ public final class SettingsStore {
         return sService != null;
     }
 
+    /** 框架服务句柄（remote prefs 通道用；null = 框架未连接）。 */
+    public static XposedService service() {
+        return sService;
+    }
+
     public static String frameworkInfo() {
         XposedService s = sService;
         if (s == null) {

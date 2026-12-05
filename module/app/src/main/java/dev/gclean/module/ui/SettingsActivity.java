@@ -6,12 +6,7 @@ import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,305 +17,475 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
-import dev.gclean.module.CapabilityProbe;
+import dev.gclean.module.Constants;
 import dev.gclean.module.GcleanLog;
-import dev.gclean.module.HookPrefs;
+import dev.gclean.module.HookRegistry;
+import dev.gclean.module.StatusStore;
 
 /**
- * 模块自身的 Activity：**只做状态展示与诊断，不提供任何功能开关**。
+ * 模块自身的主页：**双状态卡 + 扫描诊断入口 + 兼容与缓存 + 关于/诊断**。
  *
- * <p>所有净化配置都在宿主 App 内完成——红果/漫剧的「我的 → 设置 → 净果设置」。
- * 这样只有一处可改，不会出现"模块里关了、宿主里还开着"的两套状态。
+ * <h3>这一页回答什么问题</h3>
+ * <ul>
+ *   <li>两个宿主各自「注入成功了吗、上次什么时候」（每行独立判定，不合并成一个总开关）</li>
+ *   <li>点已连接的行 → 扫描诊断（逐 capKey 已命中 / 已挂载 / 未适配+原因）</li>
+ *   <li>缓存坏了 → 重新扫描 / 清除适配缓存（缓存 key 带宿主版本号，升级自动失效）</li>
+ * </ul>
  *
- * <p>唯一保留的开关是「隐藏桌面图标」，它是模块自己的存在方式，不属于功能配置。
+ * <p>所有功能开关仍在宿主内（我的 → 设置 → 净果设置）；模块这边只读展示，唯一开关是
+ * 「隐藏桌面图标」（模块自己的存在方式）。
  *
  * @author HarrySuta (GitHub: ilhmtfmlt2)
  */
 public class SettingsActivity extends Activity {
 
-    private static final String PKG_HONGGUO = "com.phoenix.read";
-    private static final String PKG_KYLIN = "com.kylin.read";
+    /** 桌面入口别名：AGP 按 namespace 解析，实名是 dev.gclean.module.LauncherAlias。 */
+    private static final String LAUNCHER_ALIAS = "dev.gclean.module.LauncherAlias";
 
-    private static final int BG = 0xFFF5F5F7;
-    private static final int CARD = 0xFFFFFFFF;
-    private static final int TITLE = 0xFF141414;
-    private static final int SUB = 0xFF9A9AA0;
-    private static final int LINE = 0xFFEFEFF2;
-    private static final int ACCENT = 0xFF1F8A4C;
-    private static final int WARN = 0xFFC0392B;
+    private UiKit.Palette mP;
+    private LinearLayout mStatusCard;
+    private final Map<String, TextView> mStatusLines = new LinkedHashMap<>();
+    private final Map<String, TextView> mVersionLines = new LinkedHashMap<>();
 
-    private TextView mStatus;
-    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private android.os.Handler mHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        mP = UiKit.palette(this);
         SettingsStore.init(this);
+        mHandler = new android.os.Handler(android.os.Looper.getMainLooper());
         setContentView(build());
         pollService(0);
+        maybeShowCompatWarning();
+    }
+
+    private static boolean sCompatWarned;
+
+    /** 首启检测（DOUX 同款）：宿主版本不在适配表 → 直接弹提示，每进程一次。 */
+    private void maybeShowCompatWarning() {
+        if (sCompatWarned) {
+            return;
+        }
+        HostState bad = null;
+        for (String[] hp : new String[][]{
+                {Constants.PKG_HONGGUO, "红果短剧"}, {Constants.PKG_MANJU, "红果漫剧"}}) {
+            HostState h = hostState(hp[0], hp[1]);
+            if (h.installed && !StatusStore.inCompat(hp[0], h.version)) {
+                bad = h;
+                break;
+            }
+        }
+        if (bad == null) {
+            return;
+        }
+        sCompatWarned = true;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(bad.label + " 版本超出适配表")
+                .setMessage(bad.label + " 当前 " + bad.version + " 不在适配表内。\n"
+                        + "部分功能会静默跳过；点「查看诊断」看每一项到底挂没挂上。")
+                .setPositiveButton("查看诊断", (d, w) -> ScanDialog.show(this))
+                .setNegativeButton("知道了", null)
+                .show();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // 从宿主切回来时拉一次最新快照（注入侧每次宿主启动都会推）
+        StatusStore.pullFromFramework(this);
+        refreshStatusCard();
     }
 
     @Override
     protected void onDestroy() {
-        mHandler.removeCallbacksAndMessages(null);
+        if (mHandler != null) {
+            mHandler.removeCallbacksAndMessages(null);
+        }
         super.onDestroy();
     }
 
-    // ───────────────────────── 服务状态 ─────────────────────────
-
+    /** 框架服务是异步绑定的：每 250ms 试一次，连上后拉状态并停。 */
     private void pollService(int attempt) {
         if (isFinishing()) {
             return;
         }
-        boolean connected = SettingsStore.connected();
-        updateStatus(connected);
-        if (!connected && attempt < 20) {
+        if (SettingsStore.connected()) {
+            StatusStore.pullFromFramework(this);
+            refreshStatusCard();
+            return;
+        }
+        if (attempt < 20 && mHandler != null) {
             mHandler.postDelayed(() -> pollService(attempt + 1), 250);
         }
     }
 
-    private void updateStatus(boolean connected) {
-        if (mStatus == null) {
-            return;
-        }
-        mStatus.setText(connected ? "框架已连接 · " + SettingsStore.frameworkInfo() : "框架未连接");
-        mStatus.setTextColor(connected ? ACCENT : WARN);
-    }
-
-    // ───────────────────────── 页面 ─────────────────────────
+    // ───────────────────────── 页面骨架 ─────────────────────────
 
     private ScrollView build() {
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(BG);
+        scroll.setBackgroundColor(mP.bg);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(24), dp(18), dp(28));
+        root.setPadding(UiKit.dp(this, 18), UiKit.dp(this, 24), UiKit.dp(this, 18), UiKit.dp(this, 28));
         scroll.addView(root);
 
-        TextView title = text("净果 Gclean", 24, TITLE, true);
-        root.addView(title);
+        root.addView(UiKit.text(this, "净果 Gclean", 24, mP.title, true));
+        TextView sub = UiKit.text(this, "两个宿主各自独立判定；点运行状态任意一行查看诊断",
+                12, mP.sub, false);
+        sub.setPadding(0, UiKit.dp(this, 6), 0, UiKit.dp(this, 16));
+        root.addView(sub);
 
-        mStatus = text("正在连接框架…", 12, SUB, false);
-        mStatus.setPadding(0, dp(6), 0, dp(18));
-        root.addView(mStatus);
+        mStatusCard = card("运行状态");
+        root.addView(mStatusCard);
+        refreshStatusCard();
 
-        // 配置入口说明——这是本页的核心，告诉用户去哪改
-        LinearLayout guide = card("配置入口");
-        guide.addView(infoRow("红果短剧", "我的 → 设置 → 净果设置"));
-        guide.addView(divider());
-        guide.addView(infoRow("红果漫剧", "我的 → 设置 → 净果设置"));
-        TextView tip = text("开关都在 App 内，模块这边不再提供配置，避免两边状态不一致。",
-                11, SUB, false);
-        tip.setPadding(0, dp(12), 0, 0);
-        guide.addView(tip);
-        root.addView(guide);
+        buildDiagnosisCard(root);
+        buildManageCard(root);
+        buildGuide(root);
+        buildAbout(root);
 
-        // 目标应用与版本
-        LinearLayout apps = card("作用域应用");
-        List<String> installed = installedTargets();
-        if (installed.isEmpty()) {
-            apps.addView(infoRow("未检测到", "红果短剧 / 红果漫剧都没装"));
-        } else {
-            for (int i = 0; i < installed.size(); i++) {
-                String pkg = installed.get(i);
-                if (i > 0) {
-                    apps.addView(divider());
-                }
-                apps.addView(infoRow(labelOf(pkg), appVersion(pkg)));
-            }
-        }
-        root.addView(apps);
-
-        // 能力探测（排查用）。**必须放后台**——扫两个 APK 的 dex 是重活，
-        // 在 UI 线程做会把模块自己的设置页卡住（表现为"打开就卡一下"）。
-        LinearLayout caps = card("能力探测");
-        final java.util.List<TextView> capViews = new ArrayList<>();
-        boolean first = true;
-        for (String[] entry : new String[][]{{PKG_HONGGUO, "红果短剧"}, {PKG_KYLIN, "红果漫剧"}}) {
-            if (!isInstalled(entry[0])) {
-                continue;
-            }
-            if (!first) {
-                caps.addView(divider());
-            }
-            first = false;
-            TextView v = new TextView(this);
-            v.setText("探测中…");
-            v.setTextSize(13);
-            v.setTextColor(SUB);
-            v.setGravity(Gravity.END);
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(11), 0, dp(11));
-            TextView k = text(entry[1], 14, TITLE, false);
-            k.setLayoutParams(new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            row.addView(k);
-            row.addView(v);
-            caps.addView(row);
-            capViews.add(v);
-        }
-        if (first) {
-            caps.addView(infoRow("—", "装好应用后再看"));
-        }
-        root.addView(caps);
-        final List<String> capPkgs = installedTargets();
-        if (!capPkgs.isEmpty()) {
-            new Thread(() -> {
-                final java.util.List<String> results = new ArrayList<>();
-                for (String pkg : capPkgs) {
-                    results.add(capSummary(pkg));
-                }
-                runOnUiThread(() -> {
-                    for (int i = 0; i < capViews.size() && i < results.size(); i++) {
-                        capViews.get(i).setText(results.get(i));
-                    }
-                });
-            }, "gclean-capprobe").start();
-        }
-
-        // 隐藏图标：模块自身的存在方式，不算功能配置
-        LinearLayout misc = card("模块");
-        misc.addView(switchRow());
-        misc.addView(divider());
-        misc.addView(infoRow("版本", "v1.0.0"));
-        misc.addView(divider());
-        misc.addView(infoRow("GitHub", "github.com/ilhmtfmlt2"));
-        root.addView(misc);
-
-        root.addView(actionButton("复制诊断信息", v -> copyDiagnostics()));
-
-        TextView foot = text("出问题时复制诊断信息贴到 GitHub issue", 11, SUB, false);
-        foot.setPadding(0, dp(14), 0, 0);
+        TextView foot = UiKit.text(this,
+                "配置在宿主内修改；诊断信息本地生成，不上传。", 11, mP.sub, false);
+        foot.setPadding(0, UiKit.dp(this, 14), 0, 0);
         root.addView(foot);
         return scroll;
     }
 
-    /** 能力探测摘要：支持的项数 / 总项数。 */
-    private String capSummary(String pkg) {
-        try {
-            Map<String, Boolean> caps = CapabilityProbe.probe(this, pkg);
-            int ok = 0;
-            for (Boolean v : caps.values()) {
-                if (Boolean.TRUE.equals(v)) {
-                    ok++;
-                }
-            }
-            return ok + " / " + caps.size() + " 项功能可用";
-        } catch (Throwable t) {
-            return "探测失败";
+    private LinearLayout card(String title) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackground(UiKit.round(mP.card, UiKit.dp(this, 14)));
+        box.setPadding(UiKit.dp(this, 16), UiKit.dp(this, 12), UiKit.dp(this, 16), UiKit.dp(this, 10));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = UiKit.dp(this, 12);
+        box.setLayoutParams(lp);
+        if (title != null) {
+            TextView t = UiKit.text(this, title, 12, mP.sub, true);
+            t.setPadding(0, 0, 0, UiKit.dp(this, 4));
+            box.addView(t);
         }
+        return box;
     }
 
-    private LinearLayout switchRow() {
+    // ───────────────────────── 运行状态（双宿主独立两行） ─────────────────────────
+
+    /** 一个宿主的判定结果。 */
+    private static final class HostState {
+        String pkg;
+        String label;
+        boolean installed;
+        String version = "";
+        int code;
+        StatusStore.Host snap;
+        boolean connected;
+        String reason = "";
+    }
+
+    private void refreshStatusCard() {
+        if (mStatusCard == null) {
+            return;
+        }
+        mStatusCard.removeAllViews();
+        TextView t = UiKit.text(this, "运行状态", 12, mP.sub, true);
+        t.setPadding(0, 0, 0, UiKit.dp(this, 4));
+        mStatusCard.addView(t);
+
+        HostState a = hostState(Constants.PKG_HONGGUO, "红果短剧");
+        HostState b = hostState(Constants.PKG_MANJU, "红果漫剧");
+        mStatusCard.addView(hostRow(a));
+        mStatusCard.addView(UiKit.divider(this, mP.line));
+        mStatusCard.addView(hostRow(b));
+    }
+
+    /** 独立判定：已连接 = 当前安装版本有对应注入快照且在兼容表内。 */
+    private HostState hostState(String pkg, String label) {
+        HostState h = new HostState();
+        h.pkg = pkg;
+        h.label = label;
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(pkg, 0);
+            h.installed = true;
+            h.version = info.versionName != null ? info.versionName : "";
+            h.code = (int) info.getLongVersionCode();
+        } catch (Throwable ignored) {
+            h.installed = false;
+        }
+        h.snap = StatusStore.get(this, pkg);
+        if (!h.installed) {
+            h.reason = "宿主未安装";
+        } else if (h.snap == null || h.snap.keys.isEmpty()) {
+            h.reason = SettingsStore.connected()
+                    ? "进程未注入（需强停重开）" : "框架未激活";
+        } else if (h.snap.code != h.code || !h.version.equals(h.snap.version)) {
+            h.reason = "进程未注入（需强停重开）";
+        } else if (!StatusStore.inCompat(pkg, h.version)) {
+            h.reason = "版本超出适配表（静默跳过）";
+        } else {
+            h.connected = true;
+        }
+        return h;
+    }
+
+    private View hostRow(HostState h) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(0, UiKit.dp(this, 10), 0, UiKit.dp(this, 10));
+        row.setOnClickListener(v -> ScanDialog.show(this));
+
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView name = UiKit.text(this, h.label, 15, mP.title, true);
+        name.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        top.addView(name);
+        TextView pkg = UiKit.text(this, h.pkg, 10, mP.sub, false);
+        top.addView(pkg);
+        row.addView(top);
+
+        LinearLayout line = new LinearLayout(this);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(0, UiKit.dp(this, 6), 0, 0);
+
+        String status;
+        int color;
+        if (h.connected) {
+            int mounted = 0;
+            for (String[] v : h.snap.keys.values()) {
+                if (!HookRegistry.SKIP.equals(v[0])) {
+                    mounted++;
+                }
+            }
+            status = "已适配 · " + h.version + " · 已挂载 " + mounted + " 项（点开看明细）";
+            color = mP.accent;
+        } else {
+            status = "未适配 · " + h.reason;
+            color = mP.warn;
+        }
+        TextView s = UiKit.text(this, status, 12, color, false);
+        s.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        line.addView(s);
+        TextView arrow = UiKit.text(this, "›", 18, mP.sub, false);
+        line.addView(arrow);
+        row.addView(line);
+        return row;
+    }
+
+
+    // ───────────────────────── 诊断摘要（DOUX「N 项异常 · 通过」） ─────────────────────────
+
+    private void buildDiagnosisCard(LinearLayout root) {
+        LinearLayout box = card("诊断");
+        int pass = 0;
+        int bad = 0;
+        for (String[] hp : new String[][]{
+                {Constants.PKG_HONGGUO, "红果短剧"}, {Constants.PKG_MANJU, "红果漫剧"}}) {
+            HostState h = hostState(hp[0], hp[1]);
+            if (!h.connected) {
+                bad++;
+                continue;
+            }
+            for (String[] v : h.snap.keys.values()) {
+                if (HookRegistry.SKIP.equals(v[0])) {
+                    bad++;
+                } else {
+                    pass++;
+                }
+            }
+        }
+        String sum;
+        if (pass == 0 && bad <= 2) {
+            sum = "打开宿主后同步摘要";   // 一个宿主都没同步到（DOUX 未同步态）
+        } else if (bad == 0) {
+            sum = pass + " 项全部就绪";
+        } else {
+            sum = bad + " 项异常 · 通过 " + pass;
+        }
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(12), 0, dp(12));
+        row.setPadding(0, UiKit.dp(this, 11), 0, UiKit.dp(this, 11));
+        row.setOnClickListener(v -> ScanDialog.show(this));
+        TextView k = UiKit.text(this, "诊断", 14, mP.title, false);
+        k.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(k);
+        TextView v = UiKit.text(this, sum + "  ›", 12, bad > 0 ? mP.warn : mP.accent, false);
+        row.addView(v);
+        box.addView(row);
+        root.addView(box);
+    }
 
+    // ───────────────────────── 管理（DOUX 设置行：清除适配缓存 / 适配日志） ─────────────────────────
+
+    private void buildManageCard(LinearLayout root) {
+        LinearLayout box = card("管理");
+        box.addView(manageRow("清除适配缓存", v -> new android.app.AlertDialog.Builder(this)
+                .setTitle("清除适配缓存")
+                .setMessage("清除当前宿主的扫描缓存，宿主下次启动时重新扫描。"
+                        + "功能设置与运行故障记录不受影响；清除后需要重启宿主，模块才会重新校验。")
+                .setPositiveButton("清除", (d, w) -> {
+                    boolean ok = StatusStore.requestClearCache(this);
+                    toast("缓存已清除，请重启宿主重新校验");
+                    if (!ok) {
+                        toast("框架未连接，重启宿主后重试");
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show()));
+        box.addView(UiKit.divider(this, mP.line));
+        box.addView(manageRow("适配日志", v -> copyDiagnostics()));
+        root.addView(box);
+    }
+
+    private View manageRow(String label, View.OnClickListener onClick) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, UiKit.dp(this, 11), 0, UiKit.dp(this, 11));
+        row.setOnClickListener(onClick);
+        TextView k = UiKit.text(this, label, 13, mP.title, false);
+        k.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(k);
+        row.addView(UiKit.text(this, "›", 16, mP.sub, false));
+        return row;
+    }
+
+
+    // ───────────────────────── 一行指路 ─────────────────────────
+
+    private void buildGuide(LinearLayout root) {
+        LinearLayout box = card(null);
+        TextView t = UiKit.text(this,
+                "开关在宿主内：我的 → 设置 → 净果设置（漫剧：我的 → 右上菜单 → 设置）",
+                12, mP.title, false);
+        t.setPadding(0, UiKit.dp(this, 6), 0, UiKit.dp(this, 6));
+        box.addView(t);
+        root.addView(box);
+    }
+
+
+    // ───────────────────────── 关于 + 诊断 ─────────────────────────
+
+    private void buildAbout(LinearLayout root) {
+        LinearLayout box = card("关于");
+        box.addView(UiKit.row(this, "模块版本", moduleVersion(), 13, 12, mP.title, mP.sub));
+        box.addView(UiKit.divider(this, mP.line));
+        box.addView(UiKit.row(this, "GitHub", "github.com/ilhmtfmlt2", 13, 12, mP.title, mP.sub));
+        box.addView(UiKit.divider(this, mP.line));
+
+        LinearLayout swRow = new LinearLayout(this);
+        swRow.setOrientation(LinearLayout.HORIZONTAL);
+        swRow.setGravity(Gravity.CENTER_VERTICAL);
+        swRow.setPadding(0, UiKit.dp(this, 10), 0, UiKit.dp(this, 10));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setLayoutParams(new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        texts.addView(text("隐藏桌面图标", 15, TITLE, false));
-        TextView d = text("隐藏后仍可从 LSPosed / Vector 的模块列表进入", 11, SUB, false);
-        d.setPadding(0, dp(3), 0, 0);
+        texts.addView(UiKit.text(this, "隐藏桌面图标", 13, mP.title, false));
+        TextView d = UiKit.text(this, "隐藏后仍可从 LSPosed / Vector 的模块列表进入",
+                10, mP.sub, false);
+        d.setPadding(0, UiKit.dp(this, 3), 0, 0);
         texts.addView(d);
-        row.addView(texts);
+        swRow.addView(texts);
 
         boolean hidden = !isLauncherEnabled();
         Switch sw = new Switch(this);
         sw.setChecked(hidden);
         sw.setOnCheckedChangeListener((button, checked) -> {
             if (setLauncherVisible(!checked)) {
-                Toast.makeText(this, checked ? "已隐藏桌面图标" : "已恢复桌面图标",
-                        Toast.LENGTH_SHORT).show();
+                toast(checked ? "已隐藏桌面图标" : "已恢复桌面图标");
             } else {
                 button.setChecked(!checked);
-                Toast.makeText(this, "切换失败", Toast.LENGTH_SHORT).show();
+                toast("切换失败");
             }
         });
-        row.addView(sw);
-        return row;
+        swRow.addView(sw);
+        box.addView(swRow);
+        root.addView(box);
+
+        TextView copy = UiKit.text(this, "复制诊断信息", 14, mP.chipText, true);
+        copy.setGravity(Gravity.CENTER);
+        copy.setPadding(0, UiKit.dp(this, 13), 0, UiKit.dp(this, 13));
+        copy.setBackground(UiKit.round(mP.accent, UiKit.dp(this, 12)));
+        copy.setOnClickListener(v -> copyDiagnostics());
     }
 
-    // ───────────────────────── 桌面图标 ─────────────────────────
-
-    private boolean isLauncherEnabled() {
+    private String moduleVersion() {
         try {
-            ComponentName alias = new ComponentName(this, getPackageName() + ".LauncherAlias");
-            int state = getPackageManager().getComponentEnabledSetting(alias);
-            return state != PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            return dev.gclean.module.BuildConfig.VERSION_NAME;
         } catch (Throwable t) {
-            return true;
+            return "未知";
         }
     }
 
-    private boolean setLauncherVisible(boolean visible) {
-        try {
-            ComponentName alias = new ComponentName(this, getPackageName() + ".LauncherAlias");
-            getPackageManager().setComponentEnabledSetting(alias,
-                    visible ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                            : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    PackageManager.DONT_KILL_APP);
-            return true;
-        } catch (Throwable t) {
-            return false;
-        }
-    }
 
-    // ───────────────────────── 诊断 ─────────────────────────
+    // ───────────────────────── 诊断信息（与扫描弹窗同源） ─────────────────────────
 
     private void copyDiagnostics() {
-        String text = diagText();
         try {
             ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("gclean-diag", text));
+                cm.setPrimaryClip(ClipData.newPlainText("gclean-diag", diagText()));
             }
-        } catch (Throwable ignored) {
-            // 剪贴板不可用也继续提示
+            toast("诊断信息已复制（排障快照，不是功能状态）");
+        } catch (Throwable t) {
+            toast("复制失败");
         }
-        Toast.makeText(this, "诊断信息已复制", Toast.LENGTH_SHORT).show();
     }
 
     private String diagText() {
         StringBuilder sb = new StringBuilder("=== 净果 Gclean 诊断 ===\n");
-        sb.append("模块: v1.0.0\n");
+        sb.append("模块: ").append(moduleVersion()).append('\n');
         sb.append("框架: ").append(SettingsStore.frameworkInfo()).append('\n');
         sb.append("设备: ").append(android.os.Build.MANUFACTURER).append(' ')
                 .append(android.os.Build.MODEL)
                 .append(" / Android ").append(android.os.Build.VERSION.RELEASE)
                 .append(" (").append(android.os.Build.VERSION.SDK_INT).append(")\n");
-        sb.append("\n作用域应用:\n");
-        List<String> installed = installedTargets();
-        if (installed.isEmpty()) {
-            sb.append("  （未检测到红果短剧/漫剧）\n");
-        } else {
-            for (String pkg : installed) {
-                sb.append("  ").append(labelOf(pkg)).append(' ').append(appVersion(pkg)).append('\n');
-            }
-        }
-        sb.append("\n能力探测:\n");
-        for (String[] entry : new String[][]{{PKG_HONGGUO, "短剧"}, {PKG_KYLIN, "漫剧"}}) {
-            if (!isInstalled(entry[0])) {
+        sb.append("（本地生成，不上传）\n");
+
+        for (String[] hp : new String[][]{
+                {Constants.PKG_HONGGUO, "红果短剧"}, {Constants.PKG_MANJU, "红果漫剧"}}) {
+            HostState h = hostState(hp[0], hp[1]);
+            sb.append('\n').append('[').append(hp[1]).append("] ").append(hp[0]).append('\n');
+            sb.append("  版本: ").append(h.installed ? h.version : "未安装")
+                    .append(" / 兼容表: ").append(StatusStore.inCompat(hp[0], h.version) ? "在" : "不在").append('\n');
+            if (!h.connected) {
+                sb.append("  状态: 未连接 · ").append(h.reason).append('\n');
                 continue;
             }
-            sb.append("  [").append(entry[1]).append("]\n");
-            Map<String, Boolean> caps = CapabilityProbe.probe(this, entry[0]);
-            for (Map.Entry<String, Boolean> e : caps.entrySet()) {
-                sb.append("    ").append(e.getKey()).append('=')
-                        .append(e.getValue() ? 1 : 0).append('\n');
+            sb.append("  状态: 已连接 · 上次注入 ")
+                    .append(fmtTime(h.snap.time)).append('\n');
+            for (String key : Constants.ALL_CAP_KEYS) {
+                String[] v = h.snap.keys.get(key);
+                if (v == null) {
+                    continue;
+                }
+                sb.append("    ").append(key).append(" = ").append(v[0]);
+                if (HookRegistry.SKIP.equals(v[0])) {
+                    sb.append(" · ").append(v[1].isEmpty() ? "未匹配" : v[1]);
+                } else if (v.length > 2) {
+                    sb.append(" · hits=").append(v[2]);
+                }
+                sb.append('\n');
             }
         }
-        // 自检：UI 上有、但 HookPrefs 没登记的 key（会导致"开关按了没反应"）
-        java.util.List<String> missing = dev.gclean.module.UiSchema.unregisteredKeys();
+
+        List<String> missing = dev.gclean.module.UiSchema.unregisteredKeys();
         if (!missing.isEmpty()) {
             sb.append("\n⚠ 未登记的开关 key（开关会失效）:\n");
             for (String k : missing) {
@@ -328,121 +493,47 @@ public class SettingsActivity extends Activity {
             }
         }
         sb.append("\n配置位置: 宿主私有目录 shared_prefs/gclean_conf.xml\n");
-        sb.append("（用 root 查看，或在宿主设置页里改）\n");
         return sb.toString();
     }
 
-    // ───────────────────────── 小工具 ─────────────────────────
-
-    private List<String> installedTargets() {
-        List<String> list = new ArrayList<>();
-        if (isInstalled(PKG_HONGGUO)) {
-            list.add(PKG_HONGGUO);
+    private String fmtTime(long t) {
+        try {
+            return new SimpleDateFormat("MM-dd HH:mm", Locale.CHINA).format(new Date(t));
+        } catch (Throwable e) {
+            return "?";
         }
-        if (isInstalled(PKG_KYLIN)) {
-            list.add(PKG_KYLIN);
-        }
-        return list;
     }
 
-    private boolean isInstalled(String pkg) {
+
+    // ───────────────────────── 桌面图标 ─────────────────────────
+
+    private boolean isLauncherEnabled() {
         try {
-            getPackageManager().getPackageInfo(pkg, 0);
+            ComponentName alias = new ComponentName(this, LAUNCHER_ALIAS);
+            int state = getPackageManager().getComponentEnabledSetting(alias);
+            return state != PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        } catch (Throwable t) {
+            GcleanLog.d("读桌面图标状态失败: " + t);
+            return true;
+        }
+    }
+
+    private boolean setLauncherVisible(boolean visible) {
+        try {
+            ComponentName alias = new ComponentName(this, LAUNCHER_ALIAS);
+            getPackageManager().setComponentEnabledSetting(alias,
+                    visible ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                            : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    PackageManager.DONT_KILL_APP);
             return true;
         } catch (Throwable t) {
+            GcleanLog.w("切换桌面图标失败: " + t);
             return false;
         }
     }
 
-    private String labelOf(String pkg) {
-        return PKG_HONGGUO.equals(pkg) ? "红果短剧" : "红果漫剧";
+    private void toast(String s) {
+        Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
     }
 
-    private String appVersion(String pkg) {
-        try {
-            PackageInfo info = getPackageManager().getPackageInfo(pkg, 0);
-            return info.versionName != null ? info.versionName : "未知";
-        } catch (Throwable t) {
-            return "未安装";
-        }
-    }
-
-    private LinearLayout infoRow(String key, String value) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(11), 0, dp(11));
-
-        TextView k = text(key, 14, TITLE, false);
-        k.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(k);
-
-        TextView v = text(value, 13, SUB, false);
-        v.setGravity(Gravity.END);
-        row.addView(v);
-        return row;
-    }
-
-    private View divider() {
-        View v = new View(this);
-        v.setBackgroundColor(LINE);
-        v.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1))));
-        return v;
-    }
-
-    private LinearLayout card(String title) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackground(round(CARD, dp(14)));
-        box.setPadding(dp(16), dp(14), dp(16), dp(10));
-
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(12);
-        box.setLayoutParams(lp);
-
-        if (title != null) {
-            TextView t = text(title, 12, SUB, true);
-            t.setPadding(0, 0, 0, dp(4));
-            box.addView(t);
-        }
-        return box;
-    }
-
-    private View actionButton(String label, View.OnClickListener onClick) {
-        TextView btn = text(label, 15, 0xFFFFFFFF, true);
-        btn.setGravity(Gravity.CENTER);
-        btn.setPadding(0, dp(13), 0, dp(13));
-        btn.setBackground(round(ACCENT, dp(12)));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(6);
-        btn.setLayoutParams(lp);
-        btn.setOnClickListener(onClick);
-        return btn;
-    }
-
-    private TextView text(String s, int sp, int color, boolean bold) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setTextColor(color);
-        if (bold) {
-            t.setTypeface(Typeface.DEFAULT_BOLD);
-        }
-        return t;
-    }
-
-    private GradientDrawable round(int color, int radius) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(radius);
-        return d;
-    }
-
-    private int dp(int v) {
-        return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
-    }
 }

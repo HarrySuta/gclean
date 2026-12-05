@@ -34,6 +34,10 @@ public class ConfigProvider extends ContentProvider {
     public static final String M_GET_ALL = "getAll";
     public static final String M_PUT = "put";
     public static final String M_PUT_ALL = "putAll";
+    /** 注入进程 → 模块 App：推送功能状态快照（扫描诊断的数据源）。 */
+    public static final String M_PUSH_STATUS = "pushStatus";
+    /** 注入进程 ← 模块 App：拉取待执行命令（目前只有「清适配缓存」）。 */
+    public static final String M_PULL_COMMANDS = "pullCommands";
 
     @Override
     public boolean onCreate() {
@@ -70,6 +74,26 @@ public class ConfigProvider extends ContentProvider {
                 ed.putString(key, extras.getString(key));
             }
             out.putBoolean("ok", ed.commit());
+            return out;
+        }
+
+        // 注入进程推来的状态快照（扫描诊断/双状态卡的数据源）
+        if (M_PUSH_STATUS.equals(method) && extras != null) {
+            String pkg = extras.getString("pkg");
+            String blob = extras.getString("blob");
+            if (pkg != null && blob != null) {
+                StatusStore.save(ctx, pkg, blob);
+            }
+            if (extras.getBoolean("cleared", false)) {
+                StatusStore.setPendingClear(ctx, false);
+            }
+            out.putBoolean("ok", true);
+            return out;
+        }
+
+        // 注入进程启动时拉一次：有没有待清的适配缓存
+        if (M_PULL_COMMANDS.equals(method)) {
+            out.putBoolean("clearCache", StatusStore.pendingClear(ctx));
             return out;
         }
         return out;

@@ -210,6 +210,7 @@ public class GcleanModule extends XposedModule {
                 if (app instanceof android.content.Context) {
                     HookPrefs.attachContext((android.content.Context) app);
                     GcleanLog.attachContext((android.content.Context) app);
+                    runAsync(() -> publishStatus(pkg, ai));
                 }
             } catch (Throwable t) {
                 GcleanLog.d("延迟拿 Context 失败: " + t);
@@ -238,6 +239,8 @@ public class GcleanModule extends XposedModule {
                 int m = SplashAdHook.installManagerHooks(this, classLoader, appInfo);
                 GcleanLog.i("install summary: gate-discovered=" + n + " splash-manager=" + m
                         + " | " + PerfStats.summary());
+                // 反查结束后状态有更新（gate/splash 可能从 skip 变 mounted），再报一次
+                publishStatus(pkg, appInfo);
             } catch (Throwable th) {
                 GcleanLog.e("位置层反查安装失败", th);
             }
@@ -259,6 +262,132 @@ public class GcleanModule extends XposedModule {
         }, "gclean-perf");
         perf.setDaemon(true);
         perf.start();
+    }
+
+    // ───────────────────────── 状态上报 ─────────────────────────
+
+    /** 起一个一次性后台线程（不要在主线程做 IPC）。 */
+    private static void runAsync(Runnable r) {
+        Thread t = new Thread(() -> {
+            try {
+                r.run();
+            } catch (Throwable ignored) {
+                // 上报失败不影响功能
+            }
+        }, "gclean-status");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /**
+     * 把 {@link HookRegistry} 的台账 + 宿主版本推给模块 App（扫描诊断的数据源）。
+     * 同时拉一次「清适配缓存」命令；有命令就删宿主侧的 dex 缓存并回报 cleared。
+     */
+    private void publishStatus(String pkg, ApplicationInfo ai) {
+        try {
+            android.content.Context ctx = HookPrefs.hostContext();
+            if (ctx == null) {
+                GcleanLog.d("状态上报: 还没有 Context，跳过");
+                return;
+            }
+            StatusStore.Host h = new StatusStore.Host();
+            h.pkg = pkg;
+            try {
+                android.content.pm.PackageInfo pi = ctx.getPackageManager().getPackageInfo(pkg, 0);
+                h.version = pi.versionName != null ? pi.versionName : "";
+                h.code = (int) pi.getLongVersionCode();
+            } catch (Throwable ignored) {
+                h.version = "";
+                h.code = 0;
+            }
+            h.time = System.currentTimeMillis();
+            h.framework = getFrameworkName() + " " + getFrameworkVersion();
+            h.api = getApiVersion();
+            h.process = mProcessName;
+            int mounted = 0;
+            for (java.util.Map.Entry<String, HookRegistry.Entry> e
+                    : HookRegistry.snapshot().entrySet()) {
+                HookRegistry.Entry v = e.getValue();
+                h.keys.put(e.getKey(), new String[]{
+                        v.state(), v.reason() == null ? "" : v.reason(),
+                        String.valueOf(v.hits())});
+                if (HookRegistry.MOUNTED.equals(v.state()) || HookRegistry.HIT.equals(v.state())) {
+                    mounted++;
+                }
+            }
+            h.summary = "已挂载 " + mounted + " 项 / 未适配 " + HookRegistry.skippedCount() + " 项";
+
+            String blob = StatusStore.encode(h);
+
+            // 通道 1：ContentProviderClient.call（DOUX 同款姿势）。
+            // 用 acquireUnstableContentProviderClient 而不是 ContentResolver.call——
+            // 后者在 Android 11+ 包可见性下会报 Unknown authority，前者实测可通过。
+            boolean viaProvider = false;
+            try {
+                android.content.ContentProviderClient cp = ctx.getContentResolver()
+                        .acquireUnstableContentProviderClient(
+                                android.net.Uri.parse("content://" + ConfigProvider.AUTHORITY));
+                if (cp != null) {
+                    try {
+                        android.os.Bundle b2 = new android.os.Bundle();
+                        b2.putString("pkg", pkg);
+                        b2.putString("blob", blob);
+                        cp.call(ConfigProvider.M_PUSH_STATUS, null, b2);
+                        viaProvider = true;
+                    } finally {
+                        cp.close();
+                    }
+                }
+            } catch (Throwable t) {
+                GcleanLog.d("状态上报: provider 通道不可用("
+                        + t.getClass().getSimpleName() + ")，回落广播");
+            }
+
+            // 通道 2（兜底）：显式广播。注意模块 App 处于 stopped（刚安装未打开）时不收，
+            // 用户打开过一次模块 App 后即恢复。
+            if (!viaProvider) {
+                android.content.Intent it = new android.content.Intent(StatusReceiver.ACTION);
+                it.setClassName(Constants.MODULE_PKG, StatusReceiver.class.getName());
+                it.putExtra(StatusReceiver.EXTRA_PKG, pkg);
+                it.putExtra(StatusReceiver.EXTRA_BLOB, blob);
+                it.putExtra(StatusReceiver.EXTRA_TOKEN, StatusReceiver.TOKEN);
+                ctx.sendBroadcast(it);
+                GcleanLog.d("状态上报: 已发送广播 " + pkg);
+            }
+
+            // 命令组（模块 App 经框架写、注入侧只读）：清适配缓存
+            try {
+                android.content.SharedPreferences cmdPrefs =
+                        getRemotePreferences(StatusStore.REMOTE_COMMANDS);
+                if (cmdPrefs != null && "1".equals(cmdPrefs.getString("clear", "0"))) {
+                    clearHostCaches(ai);
+                    GcleanLog.i("状态上报: 已按请求清除宿主适配缓存");
+                }
+            } catch (Throwable ignored) {
+                // 命令读取失败不影响状态上报
+            }
+        } catch (Throwable t) {
+            GcleanLog.d("状态上报失败(不影响功能): " + t);
+        }
+    }
+
+    /** 删宿主侧的 dex 适配缓存（gclean_dex*.cache，含位置层与 DexIndex 两层）。 */
+    private static void clearHostCaches(ApplicationInfo ai) {
+        try {
+            java.io.File dir = new java.io.File(ai.dataDir);
+            java.io.File[] fs = dir.listFiles();
+            if (fs == null) {
+                return;
+            }
+            for (java.io.File f : fs) {
+                if (f.getName().startsWith("gclean_dex")) {
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                }
+            }
+        } catch (Throwable ignored) {
+            // 删不掉只是下次重扫
+        }
     }
 
 }

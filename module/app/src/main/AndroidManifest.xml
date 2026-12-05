@@ -33,6 +33,15 @@
             android:exported="true"
             android:grantUriPermissions="true" />
 
+        <!-- 状态快照接收：注入侧显式广播推送（provider 被 Android 11+ 包可见性挡住） -->
+        <receiver
+            android:name=".StatusReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.gclean.STATUS_PUSH" />
+            </intent-filter>
+        </receiver>
+
         <!-- 桌面入口做成 alias：可以在设置里启用/停用，实现「隐藏图标」 -->
         <activity-alias
             android:name=".LauncherAlias"
