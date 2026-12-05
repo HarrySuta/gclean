@@ -53,6 +53,10 @@ public final class KylinSettingsEntry {
     }
 
     public static int install(XposedInterface xposed, ClassLoader cl) {
+        if (testFlag("gclean.test.failInstall")) {
+            GcleanLog.w("漫剧入口: 测试开关 failInstall=1，模拟安装期失败");
+            return 0;
+        }
         Class<?> activity = HookUtil.load(cl, Constants.CLS_HONGGUO_SETTINGS);
         if (activity == null) {
             GcleanLog.d("漫剧入口: 找不到 " + Constants.CLS_HONGGUO_SETTINGS);
@@ -122,6 +126,9 @@ public final class KylinSettingsEntry {
 
     /** 找设置页的 RecyclerView（按资源 id，找不到就按类名）。 */
     private static ViewGroup findRecycler(Activity activity) {
+        if (testFlag("gclean.test.failFind")) {
+            return null;   // 审计实验：模拟运行期找不到 RecyclerView
+        }
         int id = resId(activity, ID_RECYCLER);
         if (id != 0) {
             View v = activity.findViewById(id);
@@ -281,6 +288,20 @@ public final class KylinSettingsEntry {
             return a.getResources().getIdentifier(name, "id", a.getPackageName());
         } catch (Throwable t) {
             return 0;
+        }
+    }
+
+    /**
+     * 审计用诊断开关：{@code adb shell setprop <key> 1} 即可模拟路线失败，
+     * 无需重打包。默认关闭；读不到一律视为 false（fail-safe）。
+     */
+    private static boolean testFlag(String key) {
+        try {
+            Class<?> sp = Class.forName("android.os.SystemProperties");
+            String v = (String) sp.getMethod("get", String.class).invoke(null, key);
+            return "1".equals(v);
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 
