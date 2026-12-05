@@ -88,8 +88,8 @@ public final class SettingsEntryHook {
         }
     }
 
-    /** 往设置页底部贴一条入口，已存在就跳过。 */
-    private static void attach(Activity activity) {
+    /** 往设置页底部贴一条入口，已存在就跳过。包内可见：供其它入口路线运行期失败时退回。 */
+    static void attach(Activity activity) {
         try {
             View decor = activity.getWindow().getDecorView();
             if (!(decor instanceof ViewGroup)) {

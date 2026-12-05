@@ -97,7 +97,8 @@ public final class KylinSettingsEntry {
         try {
             ViewGroup recycler = findRecycler(activity);
             if (recycler == null) {
-                GcleanLog.d("漫剧入口: 没找到 RecyclerView");
+                GcleanLog.w("漫剧入口: 没找到 RecyclerView，退回浮层");
+                fallbackToOverlay(activity);
                 return;
             }
             Object parent = recycler.getParent();
@@ -121,6 +122,16 @@ public final class KylinSettingsEntry {
         } catch (Throwable t) {
             GcleanLog.w("漫剧入口: 插入失败，退回浮层（" + t.getClass().getSimpleName()
                     + ": " + t.getMessage() + "）");
+            fallbackToOverlay(activity);
+        }
+    }
+
+    /** 运行期路线失败 → 真退回浮层（SettingsEntryHook 底部贴条，自带去重）。 */
+    private static void fallbackToOverlay(Activity activity) {
+        try {
+            SettingsEntryHook.attach(activity);
+        } catch (Throwable t) {
+            GcleanLog.w("漫剧入口: 浮层退回也失败（" + t + "）");
         }
     }
 

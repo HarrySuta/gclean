@@ -184,9 +184,11 @@ public class GcleanModule extends XposedModule {
                 entryHooks = NativeSettingsEntry.install(this, cl);
             } else {
                 entryHooks = KylinSettingsEntry.install(this, cl);
-                if (entryHooks == 0) {
-                    entryHooks = SettingsEntryHook.install(this, cl);
-                }
+            }
+            // 任何置顶路线装不上（含短剧 7.2.5.32 无 KmpSettingsPageKt）都退回浮层兜底，
+            // 不允许出现「有功能没入口」（矩阵 F5/F6，硬约束）。
+            if (entryHooks == 0) {
+                entryHooks = SettingsEntryHook.install(this, cl);
             }
         } catch (Throwable t) {
             GcleanLog.e("入口安装失败", t);
