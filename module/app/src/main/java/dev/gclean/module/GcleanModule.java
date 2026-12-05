@@ -10,6 +10,7 @@ import dev.gclean.module.hooks.BottomTabHook;
 import dev.gclean.module.hooks.AntiTamperHook;
 import dev.gclean.module.hooks.ExtraPurifyHook;
 import dev.gclean.module.hooks.NetAdBlockHook;
+import dev.gclean.module.hooks.AdaptDialog;
 import dev.gclean.module.hooks.PlayQualityHook;
 import dev.gclean.module.hooks.PlaySpeedHook;
 import dev.gclean.module.hooks.DialogPurifyHook;
@@ -208,9 +209,24 @@ public class GcleanModule extends XposedModule {
                 m.setAccessible(true);
                 Object app = m.invoke(null);
                 if (app instanceof android.content.Context) {
-                    HookPrefs.attachContext((android.content.Context) app);
-                    GcleanLog.attachContext((android.content.Context) app);
+                    android.content.Context ctx = (android.content.Context) app;
+                    HookPrefs.attachContext(ctx);
+                    GcleanLog.attachContext(ctx);
                     runAsync(() -> publishStatus(pkg, ai));
+                    // 首次进宿主（每版本一次）：宿主内弹「正在检测功能」→ 扫描 → 重启宿主
+                    int versionCode = 0;
+                    try {
+                        versionCode = (int) ctx.getPackageManager()
+                                .getPackageInfo(pkg, 0).getLongVersionCode();
+                    } catch (Throwable ignored) {
+                        // 拿不到版本就不弹，避免反复打扰
+                        versionCode = -1;
+                    }
+                    if (versionCode > 0 && !AdaptDialog.isDone(ctx, versionCode)
+                            && ctx instanceof android.app.Application) {
+                        AdaptDialog.maybeShow((android.app.Application) ctx, versionCode,
+                                () -> runDiscovery(cl, ai));
+                    }
                 }
             } catch (Throwable t) {
                 GcleanLog.d("延迟拿 Context 失败: " + t);
@@ -232,6 +248,9 @@ public class GcleanModule extends XposedModule {
                 Thread.sleep(10000L);
             } catch (InterruptedException ignored) {
                 Thread.currentThread().interrupt();
+            }
+            if (!sDiscoveryRun.compareAndSet(false, true)) {
+                return;
             }
             try {
                 int n = AdPositionHook.installDiscovered(this, classLoader, appInfo);
@@ -262,6 +281,24 @@ public class GcleanModule extends XposedModule {
         }, "gclean-perf");
         perf.setDaemon(true);
         perf.start();
+    }
+
+    /** dex 反查只跑一次（首启弹窗与后台线程共用）。 */
+    private static final java.util.concurrent.atomic.AtomicBoolean sDiscoveryRun =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    /** 前台检测跑的那一遍反查（与后台线程同一个实现，靠 sDiscoveryRun 防重复挂） */
+    private void runDiscovery(ClassLoader cl, ApplicationInfo ai) {
+        if (!sDiscoveryRun.compareAndSet(false, true)) {
+            return;
+        }
+        try {
+            int n = AdPositionHook.installDiscovered(this, cl, ai);
+            int m = SplashAdHook.installManagerHooks(this, cl, ai);
+            GcleanLog.i("适配检测: gate-discovered=" + n + " splash-manager=" + m);
+        } catch (Throwable th) {
+            GcleanLog.e("适配检测: 反查失败（跳过，不影响宿主）", th);
+        }
     }
 
     // ───────────────────────── 状态上报 ─────────────────────────
@@ -361,6 +398,7 @@ public class GcleanModule extends XposedModule {
                         getRemotePreferences(StatusStore.REMOTE_COMMANDS);
                 if (cmdPrefs != null && "1".equals(cmdPrefs.getString("clear", "0"))) {
                     clearHostCaches(ai);
+                    dev.gclean.module.hooks.AdaptDialog.requestRescan(ctx);
                     GcleanLog.i("状态上报: 已按请求清除宿主适配缓存");
                 }
             } catch (Throwable ignored) {
