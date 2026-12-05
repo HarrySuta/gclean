@@ -96,11 +96,29 @@ public final class DialogPurifyHook {
      *
      * <p>规则来自 mytomato 的 {@code isAdFragmentClass}（实测过的类名特征）。
      */
+    /**
+     * 播放器控制层白名单：这些是用户正常操作的面板，**任何规则都不拦**。
+     *
+     * <p>它们的类名里经常含 {@code load}/{@code head}/{@code thread} 这类词——
+     * 里面有 "ad" 三个字母，用 {@code contains("ad")} 判定会把整个控制层一起拦掉，
+     * 表现就是长按不出倍速面板、三点菜单不弹。
+     */
+    private static final String[] CONTROL_WHITELIST = {
+            "speed", "panel", "toolbar", "menu", "quality", "resolution",
+            "gesture", "seekbar", "progressbar", "control",
+    };
+
     private static boolean isAdDialogClass(String n) {
         if (n == null) {
             return false;
         }
         String l = n.toLowerCase();
+        // 白名单优先：播放器控制层一律放行
+        for (String w : CONTROL_WHITELIST) {
+            if (l.contains(w)) {
+                return false;
+            }
+        }
         // 宿主内部广告包整体拦
         if (l.contains("com.dragon.read.ad.")
                 || l.contains("com.dragon.read.ads.")
@@ -111,8 +129,10 @@ public final class DialogPurifyHook {
         if (l.contains("inspire") || l.contains("interruptad") || l.contains("interrupt_ad")) {
             return true;
         }
-        // 名字里同时有 ad 和 dialog/pop/unlock —— 限定组合，避免误伤普通 Activity
-        if ((l.contains("ad") || l.contains("advert"))
+        // 名字里有**独立的 ad 段**且是弹层才拦。
+        // 不能用 contains("ad")：load / head / thread / adapter 里都含 "ad"，
+        // 会把 LoadDialog、HeadDialog 这类正常弹窗误杀。
+        if (hasAdSegment(l)
                 && (l.contains("dialog") || l.contains("pop") || l.contains("unlock"))) {
             return true;
         }
@@ -131,5 +151,25 @@ public final class DialogPurifyHook {
             return true;
         }
         return false;
+    }
+
+    /**
+     * 类名里有没有**独立的 ad 段**（按 . $ _ 分段后整段匹配）。
+     *
+     * <p>{@code com.dragon.read.ad.dialog.Xxx} → {@code ad} 段命中；
+     * {@code LoadDialog} / {@code HeadDialog} / {@code ThreadDialog} 都不命中
+     * （它们的 "ad" 是单词的一部分，不是独立段）。
+     */
+    private static boolean hasAdSegment(String l) {
+        for (String part : l.split("[.$_]")) {
+            if (part.equals("ad") || part.equals("ads") || part.equals("advert")
+                    || part.equals("admodule") || part.equals("aditem")) {
+                return true;
+            }
+        }
+        // 类名以 Ad 开头的（AdDialog、AdPopup 这类，段首大写被 toLowerCase 抹掉了，
+        // 用原始类名再判一次首字母大写形式）
+        return l.contains(".ad") && !l.contains(".adapt") && !l.contains(".adapter")
+                && !l.contains(".add");
     }
 }

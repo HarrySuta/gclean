@@ -129,6 +129,8 @@ public class GcleanModule extends XposedModule {
 
         try {
             PlayQualityHook.install(this, cl);
+            // 倍速已改用 PlaybackParams.setSpeed（readguo 实测的唯一写速出口），
+            // 不再 hook ClassLoader（那个会拖垮类加载）。
             PlaySpeedHook.install(this, cl);
         } catch (Throwable t) {
             GcleanLog.e("播放调优安装失败", t);

@@ -1,120 +1,85 @@
 package dev.gclean.module.hooks;
 
 import java.lang.reflect.Method;
-import java.util.Map;
-import java.util.Set;
-import java.util.WeakHashMap;
-import java.util.concurrent.ConcurrentHashMap;
 
 import dev.gclean.module.GcleanLog;
 import dev.gclean.module.HookPrefs;
 import io.github.libxposed.api.XposedInterface;
 
 /**
- * 默认倍速（mytomato v2 同款行为）：类名混淆但方法名稳定——
- * {@code setPlaySpeed(int)}（百分比制，100=1.0x）、{@code setSpeed(float)}。
- * 通过 ClassLoader.loadClass 监听宿主类加载，发现带这些方法的类就 hook，
- * 只强制播放器首次设置那一次，之后用户手动调速不再覆盖。
+ * 默认倍速。
  *
- * <p>开关 {@code play.speed}，默认关闭（有人不爱倍速）。
+ * <p>挂点来自 readguo v2.45 的实测结论：{@code com.ss.ttm.player.PlaybackParams#setSpeed(float)}
+ * 是**唯一**的写速出口——起播时宿主写 1.0，弹层选速也走它。比之前扫
+ * {@code ClassLoader.loadClass} 安全得多（那个把类加载拖垮，导致长按面板失效）。
+ *
+ * <h3>只改写 1.0 的理由</h3>
+ * 宿主除「用户选速」外还有一条**长按临时倍速**通路（硬编码 2.0），走的也是这个方法。
+ * readguo 用调用栈区分来源，这里用更简单的判据：**只把 1.0 改成目标倍速**。
+ * <ul>
+ *   <li>起播写 1.0 → 改成 1.5 ✓</li>
+ *   <li>长按临时 2.0 → 不是 1.0，原样放行 ✓（长按提速正常）</li>
+ *   <li>用户手动选 1.25/2.0 → 不是 1.0，原样放行 ✓</li>
+ * </ul>
+ * 唯一副作用：用户手动选回 1.0 会被改成 1.5——关掉开关即可，可接受。
+ *
+ * <p>开关 {@code play.speed}，默认开启。
+ *
+ * @author HarrySuta (GitHub: ilhmtfmlt2)
  */
 public final class PlaySpeedHook {
 
-    private static final String[] SPEED_METHODS = {"setPlaySpeed", "setSpeed", "setPlaybackSpeed"};
-    private static final String[] HOST_PREFIXES = {"com.dragon.read.", "com.phoenix."};
+    private static final String CLS_PARAMS = "com.ss.ttm.player.PlaybackParams";
+    /** 目标倍速。 */
+    private static final float TARGET = 1.5f;
+    /** 起播时宿主写的原始值。 */
+    private static final float ORIGINAL = 1.0f;
 
-    private static final Set<String> SCANNED = ConcurrentHashMap.newKeySet();
-    private static final Map<Object, Boolean> APPLIED =
-            java.util.Collections.synchronizedMap(new WeakHashMap<>());
     private static volatile boolean sLogged;
 
     private PlaySpeedHook() {
     }
 
     public static int install(XposedInterface xposed, ClassLoader cl) {
+        Class<?> cls = HookUtil.load(cl, CLS_PARAMS);
+        if (cls == null) {
+            GcleanLog.d("播放调优: 无 PlaybackParams，倍速跳过");
+            return 0;
+        }
+        Method setSpeed = HookUtil.methodOf(cls, "setSpeed", "float");
+        if (setSpeed == null) {
+            GcleanLog.d("播放调优: PlaybackParams 没有 setSpeed(float)");
+            return 0;
+        }
         try {
-            Method m = ClassLoader.class.getDeclaredMethod("loadClass", String.class, boolean.class);
-            try {
-                xposed.deoptimize(m);
-            } catch (Throwable ignored) {
-            }
-            xposed.hook(m)
-                    .setId("playtuning.loadclass")
+            xposed.deoptimize(setSpeed);
+        } catch (Throwable ignored) {
+        }
+        try {
+            xposed.hook(setSpeed)
+                    .setId("playtuning.speed")
                     .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                     .intercept(chain -> {
-                        Object r = chain.proceed();
-                        if (r instanceof Class) {
-                            scanForSpeed((Class<?>) r, xposed);
+                        Object arg = chain.getArg(0);
+                        if (!HookPrefs.isOn("play.speed") || !(arg instanceof Float)) {
+                            return chain.proceed();
                         }
-                        return r;
+                        float v = (Float) arg;
+                        if (Math.abs(v - ORIGINAL) < 0.001f) {
+                            if (!sLogged) {
+                                sLogged = true;
+                                GcleanLog.i("播放调优: 起播倍速 1.0 -> " + TARGET);
+                            }
+                            return chain.proceed(new Object[]{TARGET});
+                        }
+                        // 长按临时倍速 / 用户手选 —— 原样放行
+                        return chain.proceed();
                     });
-            GcleanLog.i("播放调优: 倍速扫描已挂到 ClassLoader.loadClass");
+            GcleanLog.i("播放调优: 倍速 hook 已装（PlaybackParams.setSpeed）");
             return 1;
         } catch (Throwable t) {
-            GcleanLog.d("播放调优: loadClass hook 失败 " + t);
+            GcleanLog.d("播放调优: 倍速 hook 失败 " + t);
             return 0;
         }
     }
-
-    private static void scanForSpeed(Class<?> clazz, XposedInterface xposed) {
-        String name = clazz.getName();
-        boolean host = false;
-        for (String p : HOST_PREFIXES) {
-            if (name.startsWith(p)) {
-                host = true;
-                break;
-            }
-        }
-        if (!host || name.contains("ttvideoengine")) {
-            return;
-        }
-        if (!SCANNED.add(name)) {
-            return;
-        }
-        try {
-            for (Method m : clazz.getDeclaredMethods()) {
-                String mn = m.getName();
-                boolean isInt = "setPlaySpeed".equals(mn) && m.getParameterCount() == 1
-                        && m.getParameterTypes()[0] == int.class;
-                boolean isFloat = ("setSpeed".equals(mn) || "setPlaybackSpeed".equals(mn))
-                        && m.getParameterCount() == 1
-                        && m.getParameterTypes()[0] == float.class;
-                if (!isInt && !isFloat) {
-                    continue;
-                }
-                final boolean intBased = isInt;
-                try {
-                    xposed.deoptimize(m);
-                } catch (Throwable ignored) {
-                }
-                xposed.hook(m)
-                        .setId("playtuning.speed." + mn)
-                        .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                        .intercept(chain -> {
-                            Object self = chain.getThisObject();
-                            if (!HookPrefs.isOn("play.speed")) {
-                                return chain.proceed();
-                            }
-                            if (APPLIED.put(self, Boolean.TRUE) == null) {
-                                if (intBased) {
-                                    if (!sLogged) {
-                                        sLogged = true;
-                                        GcleanLog.i("播放调优: 默认倍速已设 1.5x（仅首次）");
-                                    }
-                                    return chain.proceed(new Object[]{150});
-                                }
-                                if (!sLogged) {
-                                    sLogged = true;
-                                    GcleanLog.i("播放调优: 默认倍速已设 1.5x（仅首次）");
-                                }
-                                return chain.proceed(new Object[]{1.5f});
-                            }
-                            return chain.proceed();
-                        });
-                GcleanLog.d("播放调优: 已 hook " + name + "#" + mn);
-            }
-        } catch (Throwable ignored) {
-            // 扫描失败不影响宿主
-        }
-    }
-}  
+} 
