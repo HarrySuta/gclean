@@ -20,7 +20,7 @@
         <activity
             android:name=".ui.SettingsActivity"
             android:exported="true"
-            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
+            android:theme="@style/Theme.Gclean" />
 
         <!--
             配置读写通道：注入进程（红果里）的 remote file 是只读的，

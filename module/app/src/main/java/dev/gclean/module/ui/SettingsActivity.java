@@ -52,8 +52,6 @@ public class SettingsActivity extends Activity {
 
     private UiKit.Palette mP;
     private LinearLayout mStatusCard;
-    private final Map<String, TextView> mStatusLines = new LinkedHashMap<>();
-    private final Map<String, TextView> mVersionLines = new LinkedHashMap<>();
 
     private android.os.Handler mHandler;
 
@@ -89,13 +87,11 @@ public class SettingsActivity extends Activity {
         }
         final HostState warn = bad;
         sCompatWarned = true;
-        new android.app.AlertDialog.Builder(this)
-                .setTitle(warn.label + " 版本超出适配表")
-                .setMessage(warn.label + " 当前 " + warn.version + " 不在适配表内。\n"
-                        + "部分功能会静默跳过；点「查看诊断」看每一项到底挂没挂上。")
-                .setPositiveButton("查看诊断", (d, w) -> ScanDialog.show(this, warn.pkg))
-                .setNegativeButton("知道了", null)
-                .show();
+        UiKit.confirm(this, warn.label + " 版本超出适配表",
+                warn.label + " 当前 " + warn.version + " 不在适配表内。"
+                        + "部分功能会静默跳过；点「查看诊断」看每一项到底挂没挂上。",
+                "查看诊断", "知道了",
+                () -> ScanDialog.show(this, warn.pkg));
     }
 
     @Override
@@ -150,7 +146,6 @@ public class SettingsActivity extends Activity {
         root.addView(mStatusCard);
         refreshStatusCard();
 
-        buildDiagnosisCard(root);
         buildManageCard(root);
         buildGuide(root);
         buildAbout(root);
@@ -207,6 +202,38 @@ public class SettingsActivity extends Activity {
         mStatusCard.addView(hostRow(a));
         mStatusCard.addView(UiKit.divider(this, mP.line));
         mStatusCard.addView(hostRow(b));
+
+        // 摘要行（DOUX「N 项异常 · 通过」）：运行状态的总和，点击进诊断弹窗
+        mStatusCard.addView(UiKit.divider(this, mP.line));
+        LinearLayout sumRow = new LinearLayout(this);
+        sumRow.setOrientation(LinearLayout.HORIZONTAL);
+        sumRow.setGravity(Gravity.CENTER_VERTICAL);
+        sumRow.setPadding(0, UiKit.dp(this, 11), 0, UiKit.dp(this, 11));
+        sumRow.setOnClickListener(v -> ScanDialog.show(this, null));
+        TextView sk = UiKit.text(this, "总判断", 13, mP.title, false);
+        sk.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        sumRow.addView(sk);
+        int pass = 0;
+        int bad = 0;
+        for (HostState h : new HostState[]{a, b}) {
+            if (!h.connected) {
+                bad++;
+                continue;
+            }
+            for (String[] v : h.snap.keys.values()) {
+                if (HookRegistry.SKIP.equals(v[0])) {
+                    bad++;
+                } else {
+                    pass++;
+                }
+            }
+        }
+        String sum = (pass == 0 && bad <= 2) ? "打开宿主后同步摘要"
+                : (bad == 0 ? pass + " 项全部就绪" : bad + " 项异常 · 通过 " + pass);
+        sumRow.addView(UiKit.text(this, sum + "  ›", 12,
+                bad > 0 ? mP.warn : mP.accent, false));
+        mStatusCard.addView(sumRow);
     }
 
     /** 独立判定：已连接 = 当前安装版本有对应注入快照且在兼容表内。 */
@@ -286,49 +313,7 @@ public class SettingsActivity extends Activity {
     }
 
 
-    // ───────────────────────── 诊断摘要（DOUX「N 项异常 · 通过」） ─────────────────────────
-
-    private void buildDiagnosisCard(LinearLayout root) {
-        LinearLayout box = card("诊断");
-        int pass = 0;
-        int bad = 0;
-        for (String[] hp : new String[][]{
-                {Constants.PKG_HONGGUO, "红果短剧"}, {Constants.PKG_MANJU, "红果漫剧"}}) {
-            HostState h = hostState(hp[0], hp[1]);
-            if (!h.connected) {
-                bad++;
-                continue;
-            }
-            for (String[] v : h.snap.keys.values()) {
-                if (HookRegistry.SKIP.equals(v[0])) {
-                    bad++;
-                } else {
-                    pass++;
-                }
-            }
-        }
-        String sum;
-        if (pass == 0 && bad <= 2) {
-            sum = "打开宿主后同步摘要";   // 一个宿主都没同步到（DOUX 未同步态）
-        } else if (bad == 0) {
-            sum = pass + " 项全部就绪";
-        } else {
-            sum = bad + " 项异常 · 通过 " + pass;
-        }
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, UiKit.dp(this, 11), 0, UiKit.dp(this, 11));
-        row.setOnClickListener(v -> ScanDialog.show(this, null));
-        TextView k = UiKit.text(this, "诊断", 14, mP.title, false);
-        k.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(k);
-        TextView v = UiKit.text(this, sum + "  ›", 12, bad > 0 ? mP.warn : mP.accent, false);
-        row.addView(v);
-        box.addView(row);
-        root.addView(box);
-    }
+    // 「诊断」不再单列一卡（= 运行状态的总和，冗余）；摘要并入状态卡底部，点击进弹窗。
 
     // ───────────────────────── 管理（DOUX 设置行：清除适配缓存 / 适配日志） ─────────────────────────
 
@@ -386,27 +371,24 @@ public class SettingsActivity extends Activity {
 
         LinearLayout box = card(null);
         box.addView(diagRow("清除适配缓存", "重新前台扫描后须重启宿主", v ->
-                new android.app.AlertDialog.Builder(this)
-                        .setTitle("清除适配缓存")
-                        .setMessage("清除当前宿主的扫描缓存，宿主下次启动时重新扫描。"
-                                + "功能设置与运行故障记录不受影响；清除后需要重启宿主，模块才会重新校验。")
-                        .setPositiveButton("清除", (d, w) -> {
+                UiKit.confirm(this, "清除适配缓存",
+                        "清除当前宿主的扫描缓存，宿主下次启动时重新扫描。"
+                                + "功能设置与运行故障记录不受影响；清除后需要重启宿主，模块才会重新校验。",
+                        "清除", "取消",
+                        () -> {
                             boolean ok = StatusStore.requestClearCache(this);
                             toast("缓存已清除，请重启宿主后重新校验");
                             if (!ok) {
                                 toast("框架未连接，重启宿主后重试");
                             }
-                        })
-                        .setNegativeButton("取消", null)
-                        .show()));
+                        })));
         box.addView(UiKit.divider(this, mP.line));
         box.addView(diagRow("本地适配缓存", "宿主私有目录 gclean_dex*.cache，按版本命名", v ->
-                new android.app.AlertDialog.Builder(this)
-                        .setTitle("本地适配缓存")
-                        .setMessage("缓存位于宿主私有目录（gclean_dex*.cache），"
-                                + "按宿主 versionName/versionCode 命名；宿主升级后自动失效。")
-                        .setPositiveButton("知道了", null)
-                        .show()));
+                UiKit.confirm(this, "本地适配缓存",
+                        "缓存位于宿主私有目录（gclean_dex*.cache），"
+                                + "按宿主 versionName/versionCode 命名；宿主升级后自动失效。",
+                        "知道了", "关闭", () -> {
+                        })));
         box.addView(UiKit.divider(this, mP.line));
         box.addView(diagRow("适配日志", "复制诊断摘要（含每项适配结果）", v -> {
             copyDiagnostics();

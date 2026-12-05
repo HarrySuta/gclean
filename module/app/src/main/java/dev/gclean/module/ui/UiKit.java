@@ -119,6 +119,63 @@ public final class UiKit {
         return t;
     }
 
+    /**
+     * 统一风格的确认面板（圆角卡片 + 双按钮）——替代系统 AlertDialog（老式弹窗，风格断裂）。
+     * 模块 App 与宿主内面板共用，保证「风格统一」。
+     */
+    public static void confirm(Context ctx, String title, String message,
+                               String positive, String negative, Runnable onOk) {
+        Palette p = palette(ctx);
+        android.app.Dialog dialog = new android.app.Dialog(ctx);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+
+        LinearLayout box = new LinearLayout(ctx);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackground(round(p.card, dp(ctx, 18)));
+        box.setPadding(dp(ctx, 20), dp(ctx, 18), dp(ctx, 20), dp(ctx, 14));
+
+        TextView t = text(ctx, title, 16, p.title, true);
+        box.addView(t);
+
+        TextView m = text(ctx, message, 12, p.sub, false);
+        m.setPadding(0, dp(ctx, 8), 0, dp(ctx, 16));
+        box.addView(m);
+
+        LinearLayout btns = new LinearLayout(ctx);
+        btns.setOrientation(LinearLayout.HORIZONTAL);
+        btns.setGravity(android.view.Gravity.END);
+
+        TextView neg = text(ctx, negative, 13, p.sub, true);
+        neg.setPadding(dp(ctx, 16), dp(ctx, 9), dp(ctx, 16), dp(ctx, 9));
+        neg.setOnClickListener(v -> {
+            dialog.dismiss();
+        });
+        btns.addView(neg);
+
+        TextView pos = text(ctx, positive, 13, p.chipText, true);
+        pos.setGravity(android.view.Gravity.CENTER);
+        pos.setPadding(dp(ctx, 18), dp(ctx, 9), dp(ctx, 18), dp(ctx, 9));
+        pos.setBackground(round(p.warn, dp(ctx, 10)));
+        pos.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (onOk != null) {
+                onOk.run();
+            }
+        });
+        btns.addView(pos);
+        box.addView(btns);
+
+        dialog.setContentView(box);
+        android.view.Window w = dialog.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(
+                    android.graphics.Color.TRANSPARENT));
+            int width = (int) (ctx.getResources().getDisplayMetrics().widthPixels * 0.86);
+            w.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        dialog.show();
+    }
+
     public static String ellipsis(String s, int max) {
         if (s == null) {
             return "";

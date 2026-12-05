@@ -233,12 +233,6 @@ public final class InHostPanel {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         root.addView(sv);
 
-        // 「应用设置」置顶：关闭宿主让设置生效（DOUX 同款入口）
-        list.addView(groupCard(a, p, APP_SETTINGS, 1, () -> {
-            sCurrentGroup.set(APP_SETTINGS);
-            swap(container, buildAppSettings(a, dialog, container));
-        }));
-
         for (UiSchema.Group g : UiSchema.GROUPS) {
             int n = UiSchema.supportedCount(g, a2 -> supported(a, a2));
             list.addView(groupCard(a, p, g, n, () -> {
@@ -250,88 +244,30 @@ public final class InHostPanel {
             }));
         }
 
+        // 一级底部：「关闭应用」按钮——让设置/hook 立即重载（DOUX「重启抖音」同款），
+        // 一键直点，不绕二级页。确认面板与模块 App 同风格。
+        TextView closeBtn = new TextView(a);
+        closeBtn.setText("关闭应用（使设置生效）");
+        closeBtn.setTextSize(13);
+        closeBtn.setTextColor(0xFFFFFFFF);
+        closeBtn.setGravity(Gravity.CENTER);
+        closeBtn.setPadding(dp(a, 18), dp(a, 11), dp(a, 18), dp(a, 11));
+        closeBtn.setBackground(round(p.warn, dp(a, 12)));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = dp(a, 4);
+        closeBtn.setLayoutParams(blp);
+        closeBtn.setOnClickListener(v -> dev.gclean.module.ui.UiKit.confirm(a,
+                "关闭应用", "关闭后需要重新打开宿主，设置与 hook 才会生效。",
+                "关闭", "取消", () -> restartHost(a)));
+        list.addView(closeBtn);
+
         // 关闭入口在右上角「×」，底部不再放按钮
         root.setLayoutParams(pageLp(a));
         return root;
     }
 
-    /** 「应用设置」的哨兵分组（不参与配置，只用于二级页返回判断）。 */
-    private static final UiSchema.Group APP_SETTINGS =
-            new UiSchema.Group("app", "应用设置", "关闭宿主 / 重启生效", new UiSchema.Item[0]);
-
-    /**
-     * 应用设置页：关闭宿主（让 hook 与配置在下次冷启真正生效）。
-     *
-     * <p>DOUX 的做法是「重启抖音」按钮 + {@code Process.killProcess(myPid())}；
-     * 这里同款：确认后先退出界面再杀进程，避免宿主在退出动画里写坏缓存。
-     */
-    private static View buildAppSettings(Activity a, Dialog dialog, ViewGroup container) {
-        Palette p = Palette.of(a);
-        LinearLayout root = shell(a, p);
-
-        LinearLayout bar = new LinearLayout(a);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(a, 12), dp(a, 16), dp(a, 16), dp(a, 8));
-        TextView back = new TextView(a);
-        back.setText("←");
-        back.setTextSize(20);
-        back.setTextColor(p.text);
-        back.setPadding(dp(a, 8), dp(a, 4), dp(a, 12), dp(a, 4));
-        back.setOnClickListener(v -> {
-            sCurrentGroup.set(null);
-            swap(container, buildLevel1(a, dialog, container));
-        });
-        bar.addView(back);
-        bar.addView(TextView(a, "应用设置", 16, p.text, true));
-        root.addView(bar);
-
-        TextView desc = TextView(a, "改动即时保存，但 hook 只在宿主下次启动时生效。", 11, p.textSecondary, false);
-        desc.setPadding(dp(a, 20), 0, dp(a, 20), dp(a, 12));
-        root.addView(desc);
-
-        ScrollView sv = new ScrollView(a);
-        LinearLayout list = new LinearLayout(a);
-        list.setOrientation(LinearLayout.VERTICAL);
-        list.setPadding(dp(a, 16), 0, dp(a, 16), dp(a, 16));
-        sv.addView(list);
-        sv.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        root.addView(sv);
-
-        LinearLayout card = new LinearLayout(a);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(round(p.surface, dp(a, 18)));
-        card.setPadding(dp(a, 18), dp(a, 16), dp(a, 18), dp(a, 16));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(a, 14);
-        card.setLayoutParams(lp);
-
-        TextView title = TextView(a, "关闭应用", 15, p.text, false);
-        card.addView(title);
-        TextView sub = TextView(a, "关闭宿主进程，下次打开时设置与 hook 全部重新加载", 11, p.textSecondary, false);
-        sub.setPadding(0, dp(a, 4), 0, dp(a, 10));
-        card.addView(sub);
-
-        TextView btn = TextView(a, "立即关闭", 13, 0xFFFFFFFF, true);
-        btn.setGravity(Gravity.CENTER);
-        btn.setPadding(dp(a, 18), dp(a, 10), dp(a, 18), dp(a, 10));
-        btn.setBackground(round(p.warn, dp(a, 10)));
-        btn.setOnClickListener(v -> new android.app.AlertDialog.Builder(a)
-                .setTitle("关闭应用")
-                .setMessage("关闭后需要重新打开宿主，设置才会生效。继续？")
-                .setPositiveButton("关闭", (d, w) -> restartHost(a))
-                .setNegativeButton("取消", null)
-                .show());
-        card.addView(btn);
-        list.addView(card);
-
-        root.setLayoutParams(pageLp(a));
-        return root;
-    }
-
-    /** 关掉当前宿主进程（DOUX 同款：killProcess(myPid)）。 */
+    // （原「应用设置」二级页已移除：关闭入口改为一级直点按钮 + 统一确认面板）
     private static void restartHost(Activity a) {
         try {
             a.finishAffinity();
@@ -345,18 +281,6 @@ public final class InHostPanel {
                 GcleanLog.w("关闭宿主失败: " + t);
             }
         }, 300L);
-    }
-
-    /** TextView 便捷工厂（本文件内多处用）。 */
-    private static TextView TextView(Activity a, String text, float sp, int color, boolean bold) {
-        TextView t = new TextView(a);
-        t.setText(text);
-        t.setTextSize(sp);
-        t.setTextColor(color);
-        if (bold) {
-            t.setTypeface(Typeface.DEFAULT_BOLD);
-        }
-        return t;
     }
 
     private static View groupCard(Activity a, Palette p, UiSchema.Group g,
