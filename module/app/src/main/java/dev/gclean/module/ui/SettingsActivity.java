@@ -510,6 +510,11 @@ public class SettingsActivity extends Activity {
         copy.setPadding(0, UiKit.dp(this, 13), 0, UiKit.dp(this, 13));
         copy.setBackground(UiKit.round(mP.accent, UiKit.dp(this, 12)));
         copy.setOnClickListener(v -> copyDiagnostics());
+        // 曾漏 addView：按钮建了没挂载，页面上永远看不到（静态扫描 unadded_view 抓出）
+        LinearLayout.LayoutParams copyLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        copyLp.topMargin = UiKit.dp(this, 14);
+        root.addView(copy, copyLp);
     }
 
     private String moduleVersion() {

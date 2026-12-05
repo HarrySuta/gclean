@@ -13,7 +13,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import uiautomator2 as u2
 
 d = u2.connect("e411b8e5")
-MODULE = "io.github.ilhmtfmlt2.gclean"
+MODULE = "io.github.harrysuta.gclean"
 CLS = "dev.gclean.module.ui.SettingsActivity"
 PHOENIX_SET = ("com.phoenix.read/"
                "com.dragon.read.component.biz.impl.mine.settings.KmpRootSettingsActivity")
@@ -72,7 +72,7 @@ if sw.exists:
     sw.click()
     d.sleep(1.5)
 check("alias 已禁用", not alias_enabled())
-check("Toast 提及恢复路径", d(textContains="打开净果管理").exists)
+check("副文案写明恢复路径", d(textContains="净果设置 → 打开净果管理").exists)
 
 print("== 2 锁死场景：宿主内打开净果管理")
 su("am force-stop com.phoenix.read")

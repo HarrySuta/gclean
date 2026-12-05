@@ -225,10 +225,14 @@ public final class InHostPanel {
         TextView openMgr = new TextView(a);
         openMgr.setText("打开净果管理");
         openMgr.setTextSize(13);
-        openMgr.setTextColor(0xFFFFFFFF);
+        openMgr.setTextColor(p.accent);
         openMgr.setGravity(Gravity.CENTER);
         openMgr.setPadding(dp(a, 18), dp(a, 11), dp(a, 18), dp(a, 11));
-        openMgr.setBackground(round(p.accent, dp(a, 12)));
+        // 描边次级按钮：与红色「关闭应用」拉开层级，避免两个实心按钮分不清轻重
+        android.graphics.drawable.GradientDrawable openBg =
+                (android.graphics.drawable.GradientDrawable) round(p.surface, dp(a, 12));
+        openBg.setStroke(Math.max(1, dp(a, 1)), p.accent);
+        openMgr.setBackground(openBg);
         LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         mlp.topMargin = dp(a, 4);
@@ -236,7 +240,7 @@ public final class InHostPanel {
         openMgr.setOnClickListener(v -> {
             try {
                 android.content.Intent it = new android.content.Intent();
-                it.setClassName("io.github.ilhmtfmlt2.gclean",
+                it.setClassName("io.github.harrysuta.gclean",
                         "dev.gclean.module.ui.SettingsActivity");
                 it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
                 a.startActivity(it);
