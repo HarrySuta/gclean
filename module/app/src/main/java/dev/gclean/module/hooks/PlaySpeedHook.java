@@ -119,11 +119,79 @@ public final class PlaySpeedHook {
             int n = 1;
             n += hookApplyParams(xposed, cl, "com.ss.ttvideoengine.TTVideoEngineImpl");
             n += hookApplyParams(xposed, cl, "com.ss.ttvideoengine.TTVideoEngine");
-            GcleanLog.i("播放调优: 倍速 arm " + n + " 处（setSpeed + setPlaybackParams）");
+            // 第三层：起播后延迟重应用。引擎可能在 start 时把参数重置回默认值，
+            // 起播后再贴一次能覆盖这种时序。
+            n += hookPlayReapply(xposed, cl, "com.ss.ttvideoengine.TTVideoEngine");
+            n += hookPlayReapply(xposed, cl, "com.ss.ttvideoengine.TTVideoEngineImpl");
+            GcleanLog.i("播放调优: 倍速 arm " + n + " 处（setSpeed + setPlaybackParams + 起播重贴）");
             return n;
         } catch (Throwable t) {
             GcleanLog.d("播放调优: 倍速 hook 失败 " + t);
             return 0;
+        }
+    }
+
+    /** 记住最后一次被应用的参数对象与引擎实例，供起播后重贴。 */
+    private static volatile Object sLastParams;
+    private static volatile Object sLastEngine;
+    private static volatile boolean sReapplied;
+
+    /** 起播后延迟 800ms 再贴一次倍速（覆盖引擎 start 时重置参数的时序）。 */
+    private static int hookPlayReapply(XposedInterface xposed, ClassLoader cl, String className) {
+        Class<?> cls = HookUtil.load(cl, className);
+        if (cls == null) {
+            return 0;
+        }
+        int n = 0;
+        for (String method : new String[]{"play", "start"}) {
+            Method m = HookUtil.methodOf(cls, method);
+            if (m == null) {
+                continue;
+            }
+            try {
+                xposed.deoptimize(m);
+            } catch (Throwable ignored) {
+            }
+            try {
+                xposed.hook(m)
+                        .setId("playtuning.reapply." + className.substring(className.lastIndexOf('.') + 1) + "." + method)
+                        .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                        .intercept(chain -> {
+                            Object r = chain.proceed();
+                            if (!HookPrefs.isOn("play.speed")) {
+                                return r;
+                            }
+                            final Object engine = chain.getThisObject();
+                            final Object params = sLastParams;
+                            if (engine != null && params != null) {
+                                new android.os.Handler(android.os.Looper.getMainLooper())
+                                        .postDelayed(() -> reapply(engine, params), 800L);
+                            }
+                            return r;
+                        });
+                n++;
+            } catch (Throwable t) {
+                GcleanLog.d("播放调优: 重贴 hook 失败 " + t);
+            }
+        }
+        return n;
+    }
+
+    private static void reapply(Object engine, Object params) {
+        try {
+            Method ss = params.getClass().getMethod("setSpeed", float.class);
+            ss.invoke(params, TARGET);
+            Method apply = HookUtil.methodOf(engine.getClass(), "setPlaybackParams",
+                    "com.ss.ttm.player.PlaybackParams");
+            if (apply != null) {
+                apply.invoke(engine, params);
+                if (!sReapplied) {
+                    sReapplied = true;
+                    GcleanLog.i("播放调优: 起播后重贴倍速 " + TARGET);
+                }
+            }
+        } catch (Throwable ignored) {
+            // 重贴失败不影响播放
         }
     }
 
@@ -154,6 +222,9 @@ public final class PlaySpeedHook {
                     .intercept(chain -> {
                         Object p = chain.getArg(0);
                         if (HookPrefs.isOn("play.speed") && p != null) {
+                            // 记下最后一次应用的对象，供起播后重贴
+                            sLastParams = p;
+                            sLastEngine = chain.getThisObject();
                             try {
                                 Method ss = p.getClass().getMethod("setSpeed", float.class);
                                 ss.invoke(p, TARGET);
