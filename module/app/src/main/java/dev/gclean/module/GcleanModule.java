@@ -13,6 +13,7 @@ import dev.gclean.module.hooks.NetAdBlockHook;
 import dev.gclean.module.hooks.PlayQualityHook;
 import dev.gclean.module.hooks.PlaySpeedHook;
 import dev.gclean.module.hooks.DialogPurifyHook;
+import dev.gclean.module.hooks.FloatWindowPurifyHook;
 import dev.gclean.module.hooks.ExtraAdHook;
 import dev.gclean.module.hooks.FloatCleanHook;
 import dev.gclean.module.hooks.KylinSettingsEntry;
@@ -156,6 +157,7 @@ public class GcleanModule extends XposedModule {
 
         try {
             DialogPurifyHook.install(this, cl);
+            FloatWindowPurifyHook.install(this, cl);
         } catch (Throwable t) {
             GcleanLog.e("弹窗净化安装失败", t);
         }
