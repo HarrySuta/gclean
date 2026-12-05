@@ -591,12 +591,20 @@ public final class InHostPanel {
             CAP_CACHE.put(capKey, installed);
             return installed;
         }
-        boolean ok;
-        try {
-            Class.forName(cls, false, a.getClassLoader());
-            ok = true;
-        } catch (Throwable t) {
-            ok = false;
+        // 一个能力可能有多个候选类（用 | 分隔），任一能加载就算支持。
+        // 例：增长条短剧是 polaris.cold.start.l，漫剧是 qQgGq。
+        boolean ok = false;
+        for (String one : cls.split("\\|")) {
+            if (one.isEmpty()) {
+                continue;
+            }
+            try {
+                Class.forName(one, false, a.getClassLoader());
+                ok = true;
+                break;
+            } catch (Throwable ignored) {
+                // 试下一个候选
+            }
         }
         CAP_CACHE.put(capKey, ok);
         return ok;

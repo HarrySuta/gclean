@@ -121,7 +121,7 @@ public final class UiSchema {
                     "purify.growth.m", "purify.growth.cash"),
             sw("精简我的页推广入口",
                     "「我的」页里的金币 / 提现 / 小游戏推广格",
-                    CapabilityProbe.CAP_PURIFY_PENDANT,
+                    CapabilityProbe.CAP_PURIFY_MINE,
                     "purify.mine"),
     });
 
@@ -147,13 +147,13 @@ public final class UiSchema {
                     "让红果跑满屏幕刷新率，滑动更跟手",
                     null,
                     HookPrefs.KEY_REFRESH),
-            sw("解锁 1080P 画质",
-                    "画质列表里追加最高档（字节播放器公开 SDK）",
-                    null,
+            sw("强制 1080P 画质",
+                    "起播时把画质替换为最高档（源不支持会自动回退）",
+                    CapabilityProbe.CAP_PLAY_QUALITY,
                     "play.quality"),
             sw("默认 1.5x 倍速",
-                    "播放器首次设置时生效，之后可手动调速",
-                    null,
+                    "起播时生效；长按临时倍速与手动调速不受影响",
+                    CapabilityProbe.CAP_PLAY_SPEED,
                     "play.speed"),
     });
 

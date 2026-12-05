@@ -65,15 +65,20 @@ public final class PlaySpeedHook {
                             return chain.proceed();
                         }
                         float v = (Float) arg;
-                        if (Math.abs(v - ORIGINAL) < 0.001f) {
-                            if (!sLogged) {
-                                sLogged = true;
-                                GcleanLog.i("播放调优: 起播倍速 1.0 -> " + TARGET);
-                            }
-                            return chain.proceed(new Object[]{TARGET});
+                        // 无条件替换（readguo v2.45 的做法）：宿主起播写 1.0、恢复记忆值、
+                        // 甚至 setted 之后再覆盖一次，都会经过这里。只改 1.0 不够——
+                        // 实测宿主会在我们改完之后再写一次，把值抹回去。
+                        //
+                        // 代价：长按画面的临时倍速（宿主硬编码 2.0）也会被拉成目标值。
+                        // 用户更在意「默认倍速」，这个取舍先接受。
+                        if (Math.abs(v - TARGET) < 0.001f) {
+                            return chain.proceed();   // 已经是目标值，不用改
                         }
-                        // 长按临时倍速 / 用户手选 —— 原样放行
-                        return chain.proceed();
+                        if (!sLogged) {
+                            sLogged = true;
+                            GcleanLog.i("播放调优: 倍速 " + v + " -> " + TARGET);
+                        }
+                        return chain.proceed(new Object[]{TARGET});
                     });
             GcleanLog.i("播放调优: 倍速 hook 已装（PlaybackParams.setSpeed）");
             return 1;

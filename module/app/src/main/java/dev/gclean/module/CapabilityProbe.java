@@ -40,6 +40,12 @@ public final class CapabilityProbe {
     public static final String CAP_PURIFY_CONTINUE_BALL = "purify.continueBall";
     public static final String CAP_PURIFY_GROWTH_M = "purify.growth.m";
     public static final String CAP_PURIFY_GROWTH_CASH = "purify.growth.cash";
+    /** 「我的」页推广入口（cells 服务）。 */
+    public static final String CAP_PURIFY_MINE = "purify.mine";
+    /** 强制最高画质（起播决策点 TTVideoEngineImpl）。 */
+    public static final String CAP_PLAY_QUALITY = "play.quality";
+    /** 默认倍速（PlaybackParams 写速出口）。 */
+    public static final String CAP_PLAY_SPEED = "play.speed";
 
     /**
      * 能力锚点：能力名 → 判定它存在所需的类名（在 dex 里能搜到就认为可用）。
@@ -53,8 +59,15 @@ public final class CapabilityProbe {
             {CAP_PURIFY_PENDANT_TIPS, "com.bytedance.ug.sdk.novel.pendant.PendantFloatTipsServiceImpl"},
             {CAP_PURIFY_MAIN_FLOAT, "com.dragon.read.pages.main.z"},
             {CAP_PURIFY_CONTINUE_BALL, "com.dragon.read.kmp.bookmall.floatview.FloatViewShowManager"},
-            {CAP_PURIFY_GROWTH_M, "com.dragon.read.polaris.cold.start.l"},
-            {CAP_PURIFY_GROWTH_CASH, "com.dragon.read.polaris.cold.start.l"},
+            // 增长条在红果短剧是 l、漫剧是 qQgGq。锚点用 | 分隔多候选，任一存在即支持。
+            {CAP_PURIFY_GROWTH_M,
+                    "com.dragon.read.polaris.cold.start.l|com.dragon.read.polaris.cold.start.qQgGq"},
+            {CAP_PURIFY_GROWTH_CASH,
+                    "com.dragon.read.polaris.cold.start.l|com.dragon.read.polaris.cold.start.qQgGq"},
+            // 下面三个是本轮新增功能的能力锚点，之前漏了，导致面板显示 9/9 却没覆盖它们
+            {CAP_PURIFY_MINE, "com.dragon.read.component.biz.impl.mine.card.IBsMineTabCellService"},
+            {CAP_PLAY_QUALITY, "com.ss.ttvideoengine.TTVideoEngineImpl"},
+            {CAP_PLAY_SPEED, "com.ss.ttm.player.PlaybackParams"},
     };
 
     /**
@@ -110,13 +123,27 @@ public final class CapabilityProbe {
         if (!apk.isFile()) {
             return found;
         }
-        // 把每个锚点类名转成 dex 描述符形式（Lcom/foo/Bar;），搜起来准
-        byte[][] needles = new byte[CAP_ANCHORS.length][];
-        int remaining = CAP_ANCHORS.length;
+        // 把每个锚点类名转成 dex 描述符（Lcom/foo/Bar;）。
+        // 一个能力可以有**多个候选类**（用 | 分隔，如增长条短剧 l / 漫剧 qQgGq），
+        // 所以先展平成 needle 列表，再记下每个 needle 属于哪个能力——任一命中即算支持。
+        java.util.List<byte[]> needleList = new java.util.ArrayList<>();
+        java.util.List<Integer> ownerList = new java.util.ArrayList<>();
         for (int i = 0; i < CAP_ANCHORS.length; i++) {
-            String desc = "L" + CAP_ANCHORS[i][1].replace('.', '/') + ";";
-            needles[i] = desc.getBytes(StandardCharsets.US_ASCII);
+            for (String one : CAP_ANCHORS[i][1].split("\\|")) {
+                if (one.isEmpty()) {
+                    continue;
+                }
+                needleList.add(("L" + one.replace('.', '/') + ";")
+                        .getBytes(StandardCharsets.US_ASCII));
+                ownerList.add(i);
+            }
         }
+        byte[][] needles = needleList.toArray(new byte[0][]);
+        int[] ownerArr = new int[ownerList.size()];
+        for (int i = 0; i < ownerArr.length; i++) {
+            ownerArr[i] = ownerList.get(i);
+        }
+        int remaining = CAP_ANCHORS.length;
 
         try (ZipFile zip = new ZipFile(apk)) {
             Enumeration<? extends ZipEntry> entries = zip.entries();
@@ -131,8 +158,9 @@ public final class CapabilityProbe {
                     continue;
                 }
                 for (int i = 0; i < needles.length; i++) {
-                    if (!found[i] && contains(data, needles[i])) {
-                        found[i] = true;
+                    int owner = ownerArr[i];
+                    if (!found[owner] && contains(data, needles[i])) {
+                        found[owner] = true;
                         remaining--;
                     }
                 }
