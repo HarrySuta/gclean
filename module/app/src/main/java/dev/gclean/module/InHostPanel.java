@@ -76,6 +76,8 @@ public final class InHostPanel {
             // 宽度靠内容的最小宽度撑开，不动 window 的 LayoutParams——
             // 后者会让窗口触摸区域和显示区域对不上（看得见点不动）。
             container.setMinimumWidth((int) (activity.getResources().getDisplayMetrics().widthPixels * 0.92f));
+            // 固定容器也不要被二级页内容撑大
+            container.setMinimumHeight((int) (activity.getResources().getDisplayMetrics().heightPixels * 0.68f));
 
             // 返回键：二级页返回一级，一级页正常关闭。
             // 不拦的话，按返回会把整个面板关掉（用户进二级后想回上一级没地方回）。
@@ -91,7 +93,7 @@ public final class InHostPanel {
                 return false;
             });
             dialog.setContentView(container);
-            container.addView(buildLevel1(activity, dialog, container), matchWidth());
+            container.addView(buildLevel1(activity, dialog, container), pageLp(activity));
             dialog.setCanceledOnTouchOutside(true);
             dialog.show();
         } catch (Throwable t) {
@@ -104,10 +106,28 @@ public final class InHostPanel {
     private static void swap(ViewGroup container, View content) {
         try {
             container.removeAllViews();
-            container.addView(content, matchWidth());
+            Activity a = content.getContext() instanceof Activity
+                    ? (Activity) content.getContext() : null;
+            container.addView(content, a != null ? pageLp(a) : matchWidth());
+            // 双保险：页面自身也带上固定尺寸（部分 ROM 的 addView LP 会被内容覆盖）
+            if (a != null) {
+                content.setLayoutParams(pageLp(a));
+            }
         } catch (Throwable t) {
             GcleanLog.d("切换页面失败: " + t);
         }
+    }
+
+    /**
+     * 页面固定高度：一级 / 二级窗口大小完全一致（用户明确不想点进二级时窗口变大）。
+     * 页面内部用「标题栏 + 权重列表」，行数多就内部滚动，窗口不跟着长。
+     */
+    private static LinearLayout.LayoutParams pageLp(Activity a) {
+        android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
+        int w = (int) (dm.widthPixels * 0.92f);
+        int h = (int) (dm.heightPixels * 0.68f);
+        h = Math.max(dp(a, 470), Math.min(dp(a, 620), h));
+        return new LinearLayout.LayoutParams(w, h);
     }
 
     /** 当前在哪个二级页（null = 一级），返回键靠它判断要不要回退。 */
@@ -208,9 +228,16 @@ public final class InHostPanel {
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(dp(a, 16), 0, dp(a, 16), dp(a, 16));
         sv.addView(list);
+        // 权重撑满固定高度的页面：窗口尺寸不随内容/级别变化
         sv.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 400)));
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         root.addView(sv);
+
+        // 「应用设置」置顶：关闭宿主让设置生效（DOUX 同款入口）
+        list.addView(groupCard(a, p, APP_SETTINGS, 1, () -> {
+            sCurrentGroup.set(APP_SETTINGS);
+            swap(container, buildAppSettings(a, dialog, container));
+        }));
 
         for (UiSchema.Group g : UiSchema.GROUPS) {
             int n = UiSchema.supportedCount(g, a2 -> supported(a, a2));
@@ -224,7 +251,112 @@ public final class InHostPanel {
         }
 
         // 关闭入口在右上角「×」，底部不再放按钮
+        root.setLayoutParams(pageLp(a));
         return root;
+    }
+
+    /** 「应用设置」的哨兵分组（不参与配置，只用于二级页返回判断）。 */
+    private static final UiSchema.Group APP_SETTINGS =
+            new UiSchema.Group("app", "应用设置", "关闭宿主 / 重启生效", new UiSchema.Item[0]);
+
+    /**
+     * 应用设置页：关闭宿主（让 hook 与配置在下次冷启真正生效）。
+     *
+     * <p>DOUX 的做法是「重启抖音」按钮 + {@code Process.killProcess(myPid())}；
+     * 这里同款：确认后先退出界面再杀进程，避免宿主在退出动画里写坏缓存。
+     */
+    private static View buildAppSettings(Activity a, Dialog dialog, ViewGroup container) {
+        Palette p = Palette.of(a);
+        LinearLayout root = shell(a, p);
+
+        LinearLayout bar = new LinearLayout(a);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(a, 12), dp(a, 16), dp(a, 16), dp(a, 8));
+        TextView back = new TextView(a);
+        back.setText("←");
+        back.setTextSize(20);
+        back.setTextColor(p.text);
+        back.setPadding(dp(a, 8), dp(a, 4), dp(a, 12), dp(a, 4));
+        back.setOnClickListener(v -> {
+            sCurrentGroup.set(null);
+            swap(container, buildLevel1(a, dialog, container));
+        });
+        bar.addView(back);
+        bar.addView(TextView(a, "应用设置", 16, p.text, true));
+        root.addView(bar);
+
+        TextView desc = TextView(a, "改动即时保存，但 hook 只在宿主下次启动时生效。", 11, p.textSecondary, false);
+        desc.setPadding(dp(a, 20), 0, dp(a, 20), dp(a, 12));
+        root.addView(desc);
+
+        ScrollView sv = new ScrollView(a);
+        LinearLayout list = new LinearLayout(a);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(dp(a, 16), 0, dp(a, 16), dp(a, 16));
+        sv.addView(list);
+        sv.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(sv);
+
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(round(p.surface, dp(a, 18)));
+        card.setPadding(dp(a, 18), dp(a, 16), dp(a, 18), dp(a, 16));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(a, 14);
+        card.setLayoutParams(lp);
+
+        TextView title = TextView(a, "关闭应用", 15, p.text, false);
+        card.addView(title);
+        TextView sub = TextView(a, "关闭宿主进程，下次打开时设置与 hook 全部重新加载", 11, p.textSecondary, false);
+        sub.setPadding(0, dp(a, 4), 0, dp(a, 10));
+        card.addView(sub);
+
+        TextView btn = TextView(a, "立即关闭", 13, 0xFFFFFFFF, true);
+        btn.setGravity(Gravity.CENTER);
+        btn.setPadding(dp(a, 18), dp(a, 10), dp(a, 18), dp(a, 10));
+        btn.setBackground(round(p.warn, dp(a, 10)));
+        btn.setOnClickListener(v -> new android.app.AlertDialog.Builder(a)
+                .setTitle("关闭应用")
+                .setMessage("关闭后需要重新打开宿主，设置才会生效。继续？")
+                .setPositiveButton("关闭", (d, w) -> restartHost(a))
+                .setNegativeButton("取消", null)
+                .show());
+        card.addView(btn);
+        list.addView(card);
+
+        root.setLayoutParams(pageLp(a));
+        return root;
+    }
+
+    /** 关掉当前宿主进程（DOUX 同款：killProcess(myPid)）。 */
+    private static void restartHost(Activity a) {
+        try {
+            a.finishAffinity();
+        } catch (Throwable ignored) {
+            // 退不掉也没关系，下面直接杀
+        }
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                android.os.Process.killProcess(android.os.Process.myPid());
+            } catch (Throwable t) {
+                GcleanLog.w("关闭宿主失败: " + t);
+            }
+        }, 300L);
+    }
+
+    /** TextView 便捷工厂（本文件内多处用）。 */
+    private static TextView TextView(Activity a, String text, float sp, int color, boolean bold) {
+        TextView t = new TextView(a);
+        t.setText(text);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        if (bold) {
+            t.setTypeface(Typeface.DEFAULT_BOLD);
+        }
+        return t;
     }
 
     private static View groupCard(Activity a, Palette p, UiSchema.Group g,
@@ -323,8 +455,9 @@ public final class InHostPanel {
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(dp(a, 16), dp(a, 4), dp(a, 16), dp(a, 16));
         sv.addView(list);
+        // 与一级同权重：二级窗口不再变大
         sv.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 480)));
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         root.addView(sv);
 
         Map<String, String> conf = HostConfig.readAll(a);
@@ -405,10 +538,12 @@ public final class InHostPanel {
             tip.setGravity(Gravity.CENTER);
             tip.setPadding(0, dp(a, 24), 0, dp(a, 24));
             list.addView(tip);
+            root.setLayoutParams(pageLp(a));
             return root;
         }
 
         // 全选/全不选已挪到标题栏右上角（一个按钮切换），底部不再放
+        root.setLayoutParams(pageLp(a));
         return root;
     }
 

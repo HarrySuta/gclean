@@ -53,7 +53,14 @@ Gclean：`hooks/AdaptDialog.java` 同流程，文案改宿主名；真机 e62/e6
 `PHOENIX-ONLY: True | 短剧段: True | 漫剧段: False` / `MANJU-ONLY: True`。
 诊断摘要入口仍展示两段（与 DOUX 一个宿主不同，我们两宿主并列）。
 
-## 6. 未搬清单（需决策）
+## 6. 本轮补充（按用户要求）
+
+| 项 | DOUX 对应 | Gclean 实现 |
+|---|---|---|
+| 一级/二级窗口尺寸不变 | Compose 页固定尺寸 | pageLp 固定 0.92 屏宽 × 0.68 屏高（clamp 470-620dp）+ 内部滚动 |
+| 「应用设置」→ 关闭应用 | 「重启抖音」按钮 + killProcess(myPid) | 一级置顶「应用设置」→ 「关闭应用 / 立即关闭」→ 确认 → finishAffinity + killProcess |
+
+## 7. 未搬清单（需决策）
 
 1. 玻璃模糊卡片（glasmio）——需换 Compose 或 RenderEffect，改动面大。
 2. 分组图标——需美术资源。
