@@ -52,8 +52,6 @@ public final class Constants {
 
     public static final String CAP_AD_GATE = "ad.gate";
     public static final String CAP_AD_SPLASH = "ad.splash";
-    /** 广告 SDK 网络请求（独立台账，不蹭 ad.gate）。 */
-    public static final String CAP_AD_NET = "ad.net";
     public static final String CAP_TABS = "tabs";
     public static final String CAP_PURIFY_PENDANT = "purify.pendant";
     public static final String CAP_PURIFY_PENDANT_TIPS = "purify.pendantTips";
@@ -77,7 +75,7 @@ public final class Constants {
 
     /** 全部 capKey（诊断/弹窗排序用）。 */
     public static final String[] ALL_CAP_KEYS = {
-            CAP_AD_GATE, CAP_AD_SPLASH, CAP_AD_NET,
+            CAP_AD_GATE, CAP_AD_SPLASH,
             CAP_PURIFY_PENDANT, CAP_PURIFY_PENDANT_TIPS, CAP_PURIFY_MAIN_FLOAT,
             CAP_PURIFY_CONTINUE_BALL, CAP_PURIFY_GROWTH_M, CAP_PURIFY_GROWTH_CASH,
             CAP_PURIFY_MINE, CAP_TABS, CAP_PLAY_QUALITY, CAP_PLAY_SPEED,
@@ -91,8 +89,7 @@ public final class Constants {
                 return "位置层拦截（切集/信息流等广告位）";
             case CAP_AD_SPLASH:
                 return "开屏 / 全屏广告";
-            case CAP_AD_NET:
-                return "广告 SDK 网络请求";
+
             case CAP_TABS:
                 return "底部导航";
             case CAP_PURIFY_PENDANT:

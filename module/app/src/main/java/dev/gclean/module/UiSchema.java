@@ -94,10 +94,7 @@ public final class UiSchema {
                     "清单外由宿主新增的被动广告（自动兜底）",
                     Constants.CAP_AD_GATE,
                     "ad.unknown"),
-            sw("拦截广告 SDK 网络请求",
-                    "让穿山甲 / 巨量引擎等广告域解析失败（主线数据证实无效，仅理论兜底）",
-                    Constants.CAP_AD_NET,
-                    "ad.net"),
+            // （「拦截广告 SDK 网络请求」已删：TTNet 不走 InetAddress，e39 实证零命中。）
     });
 
     /** 界面净化：按用户看到的「什么东西」分。 */

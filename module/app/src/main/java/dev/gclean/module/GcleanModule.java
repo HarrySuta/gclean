@@ -9,7 +9,6 @@ import dev.gclean.module.hooks.AdPositionHook;
 import dev.gclean.module.hooks.BottomTabHook;
 import dev.gclean.module.hooks.AntiTamperHook;
 import dev.gclean.module.hooks.ExtraPurifyHook;
-import dev.gclean.module.hooks.NetAdBlockHook;
 import dev.gclean.module.hooks.AdaptDialog;
 import dev.gclean.module.hooks.PlayQualityHook;
 import dev.gclean.module.hooks.PlaySpeedHook;
@@ -138,11 +137,7 @@ public class GcleanModule extends XposedModule {
             GcleanLog.e("播放调优安装失败", t);
         }
 
-        try {
-            NetAdBlockHook.install(this, cl);
-        } catch (Throwable t) {
-            GcleanLog.e("网络层安装失败", t);
-        }
+        // （NetAdBlockHook 已删：TTNet 自研 DNS 不走 InetAddress，e39 零命中，纯误导层。）
 
         try {
             ExtraPurifyHook.install(this, cl);

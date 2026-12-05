@@ -151,9 +151,7 @@ public final class HookRegistry {
         if (hookId.startsWith("gclean.tab.")) {
             return Constants.CAP_TABS;
         }
-        if (hookId.startsWith("gclean.net.")) {
-            return Constants.CAP_AD_NET;
-        }
+
         if (hookId.startsWith("gclean.refresh.")) {
             return Constants.CAP_REFRESH;
         }

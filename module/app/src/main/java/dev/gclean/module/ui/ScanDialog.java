@@ -287,9 +287,7 @@ public final class ScanDialog {
         if (Constants.CAP_PURIFY_MAIN_FLOAT.equals(key) && Constants.PKG_MANJU.equals(h.pkg)) {
             return "兜底值，非探测结果（WindowManager 兜底层）";
         }
-        if (Constants.CAP_AD_NET.equals(key) && "0".equals(hits)) {
-            return "已挂载但从未命中（TTNet 不走 InetAddress，主线数据证实无效）";
-        }
+
         int n;
         try {
             n = Integer.parseInt(hits);
