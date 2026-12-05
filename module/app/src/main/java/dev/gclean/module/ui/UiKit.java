@@ -16,7 +16,7 @@ import android.widget.TextView;
  *
  * <p>只服务「模块 App 主页 + 扫描诊断弹窗」这两个界面（宿主内面板有自己的 Palette）。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class UiKit {
 

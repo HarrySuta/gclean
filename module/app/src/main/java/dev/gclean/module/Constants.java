@@ -21,7 +21,7 @@ import java.util.Set;
  * <p>用户主动位（{@link #PRESERVED_POSITIONS}）永远放行，不受任何开关影响：
  * 那是用户点「看视频得金币」「看视频免广告」自己换来的，拦了等于断功能。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class Constants {
 

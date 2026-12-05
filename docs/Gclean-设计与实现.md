@@ -632,7 +632,7 @@ install summary: config=3 gate=1 refresh=1 purify=6 tabs=1 | scope=shared midrol
 
 ### 12.8 开源
 
-仓库：<https://github.com/ilhmtfmlt2/gclean>（public，署名 HarrySuta）。
+仓库：<https://github.com/HarrySuta/gclean>（public，署名 HarrySuta）。
 
 入库范围：`module/`（源码）、`docs/`、`tools/`（自有脚本）、`README.md`。
 排除：`refs/`（第三方参考项目源码，版权不属于本项目）、`apk/`、

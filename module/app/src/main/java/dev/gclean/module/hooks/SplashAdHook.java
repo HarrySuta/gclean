@@ -29,7 +29,7 @@ import io.github.libxposed.api.XposedInterface;
  *
  * <p>实现思路参考 FanqieHook（MIT）。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class SplashAdHook {
 

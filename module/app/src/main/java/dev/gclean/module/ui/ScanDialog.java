@@ -28,7 +28,7 @@ import dev.gclean.module.StatusStore;
  * <p>数据只读注入侧台账（{@link StatusStore}），模块 App 不扫宿主 dex。
  * 已连接宿主整段展开；未连接宿主只给「原因 + 排查项」。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class ScanDialog {
 

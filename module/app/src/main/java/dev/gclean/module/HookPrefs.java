@@ -40,7 +40,7 @@ import io.github.libxposed.api.XposedInterface;
  * {@code separate=0}（默认）共用 {@code shared.*}；{@code separate=1} 各读各的 {@code <包名>.*}。
  * 键名格式 {@code <scope>.<key>}，读取顺序：当前 scope → {@code shared} → 无前缀旧键。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class HookPrefs {
 

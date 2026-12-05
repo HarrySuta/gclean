@@ -14,7 +14,7 @@ package dev.gclean.module;
  *       这是实现细节，不暴露给用户</li>
  * </ul>
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class UiSchema {
 

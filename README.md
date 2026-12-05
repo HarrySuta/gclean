@@ -28,7 +28,7 @@
 
 要求：Android 10+、Root、LSPosed 2.x 或 Vector（libxposed API 102）。
 
-1. 从 [Releases](https://github.com/ilhmtfmlt2/gclean/releases) 下载 APK 并安装
+1. 从 [Releases](https://github.com/HarrySuta/gclean/releases) 下载 APK 并安装
 2. 在 LSPosed / Vector 中启用本模块（作用域由模块静态声明，管理器里无需勾选）
 3. 强行停止红果后重新打开
 

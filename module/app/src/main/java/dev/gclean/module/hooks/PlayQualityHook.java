@@ -23,7 +23,7 @@ import io.github.libxposed.api.XposedInterface;
  *
  * <p>开关 {@code play.quality}，默认开启。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class PlayQualityHook {
 

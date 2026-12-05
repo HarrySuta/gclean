@@ -23,7 +23,7 @@ import io.github.libxposed.api.XposedInterface;
  * <b>把宿主主动设置的 preferredDisplayModeId 清成 0（=不指定）</b>，
  * 让系统按峰值刷新率（本机 120Hz）去跑。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class RefreshRateHook {
 

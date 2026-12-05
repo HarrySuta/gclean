@@ -30,7 +30,7 @@ import io.github.libxposed.api.XposedInterface;
  * 只拦名字命中规则的；每个被拦的类名记一次日志，出问题能立刻看出拦错了谁。
  * 开关跟着「屏蔽首页弹窗」（{@code purify.mainFloat}）走。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class DialogPurifyHook {
 

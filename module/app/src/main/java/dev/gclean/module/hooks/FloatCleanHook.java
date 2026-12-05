@@ -25,7 +25,7 @@ import io.github.libxposed.api.XposedInterface;
  * <p>生效时机：这些 hook 只在挂件**创建/显示**时跑一次，改开关后已经显示的挂件不会回炉，
  * 所以要重启应用才完全生效（UI 文案也是这么写的）。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class FloatCleanHook {
 

@@ -38,7 +38,7 @@ import io.github.libxposed.api.XposedInterface;
  * <h3>安全</h3>
  * 全链路 try/catch：任何一步结构对不上就原样返回原列表，绝不让设置页崩。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class NativeSettingsEntry {
 

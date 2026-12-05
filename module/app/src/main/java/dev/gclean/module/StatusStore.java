@@ -15,7 +15,7 @@ import java.util.Map;
  * <p>快照带 versionName/versionCode —— 宿主升级后版本对不上，界面直接判「未连接」，
  * 不展示旧版本的命中记录。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class StatusStore {
 

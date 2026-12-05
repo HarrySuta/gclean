@@ -40,7 +40,7 @@ import dev.gclean.module.StatusStore;
  * <p>所有功能开关仍在宿主内（我的 → 设置 → 净果设置）；模块这边只读展示，唯一开关是
  * 「隐藏桌面图标」（模块自己的存在方式）。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public class SettingsActivity extends Activity {
 
@@ -470,7 +470,7 @@ public class SettingsActivity extends Activity {
         LinearLayout box = card("关于");
         box.addView(UiKit.row(this, "模块版本", moduleVersion(), 13, 12, mP.title, mP.sub));
         box.addView(UiKit.divider(this, mP.line));
-        box.addView(UiKit.row(this, "GitHub", "github.com/ilhmtfmlt2", 13, 12, mP.title, mP.sub));
+        box.addView(UiKit.row(this, "GitHub", "github.com/HarrySuta", 13, 12, mP.title, mP.sub));
         box.addView(UiKit.divider(this, mP.line));
 
         LinearLayout swRow = new LinearLayout(this);

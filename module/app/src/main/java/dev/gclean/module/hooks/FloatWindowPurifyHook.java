@@ -32,7 +32,7 @@ import io.github.libxposed.api.XposedInterface;
  *
  * <p>开关跟随「屏蔽首页弹窗」（{@code purify.mainFloat}）。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class FloatWindowPurifyHook {
 

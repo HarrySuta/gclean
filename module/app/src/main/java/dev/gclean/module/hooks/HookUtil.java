@@ -14,7 +14,7 @@ import io.github.libxposed.api.XposedInterface;
  * <p>所有 hook 一律 `deoptimize`：ART 会把被高频调用的短方法内联进调用方，
  * 内联出去的副本不经过 hook —— 表现就是「大部分时候生效、偶尔漏一条，日志里还没记录」。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 final class HookUtil {
 

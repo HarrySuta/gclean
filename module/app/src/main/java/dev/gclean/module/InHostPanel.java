@@ -35,7 +35,7 @@ import java.util.Set;
  * 配置存在**宿主自己的 SharedPreferences**（{@link HostConfig}），红果和漫剧各存各的，
  * 天然分开；弹窗跑在各自主进程里，读到的就是自己那份。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class InHostPanel {
 

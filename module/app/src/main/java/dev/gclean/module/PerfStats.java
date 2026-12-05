@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * 轻量性能计数：用于在真机上把"模块到底花了多少时间"量化出来，而不是靠感觉。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class PerfStats {
 

@@ -34,7 +34,7 @@ import dev.gclean.module.HookRegistry;
  * 「已挂载 N 项 / 未适配 M 项」→「重启宿主」按钮 → 杀进程。
  * 任何一步失败都静默跳过（不崩优先），不阻塞宿主正常使用。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class AdaptDialog {
 

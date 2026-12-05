@@ -59,3 +59,14 @@ tmp_service.jar
 
 # 签名材料不入库
 module/keystore/
+
+# 反编译产物/工具包（DOUX 分析，不入库）
+doute.jar
+doute_cfr/
+doute_apk/
+doux_apk/
+doux_apktool.err
+tools/cfr.jar
+tools/dex-tools*
+docs/audit/evidence/mc*.db
+mc.db*

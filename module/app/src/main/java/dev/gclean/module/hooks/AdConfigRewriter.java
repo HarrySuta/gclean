@@ -37,7 +37,7 @@ import dev.gclean.module.HookPrefs;
  *       并发读写可能损坏结构，属于明确的 bug。</li>
  * </ol>
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class AdConfigRewriter {
 

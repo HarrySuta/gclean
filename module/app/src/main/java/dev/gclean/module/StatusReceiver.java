@@ -14,7 +14,7 @@ import android.content.Intent;
  *
  * <p>数据非敏感（功能挂载状态），额外带一个固定 token 做最低限度的来源校验。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public class StatusReceiver extends BroadcastReceiver {
 

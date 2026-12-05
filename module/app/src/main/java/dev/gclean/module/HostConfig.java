@@ -24,7 +24,7 @@ import java.util.Map;
  * <p>代价：配置跟着宿主走，清除宿主数据会丢。这是模块圈的常见取舍
  * （XSharedPreferences 系方案也是类似性质）。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class HostConfig {
 

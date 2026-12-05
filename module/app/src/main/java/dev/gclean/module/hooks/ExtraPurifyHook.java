@@ -20,7 +20,7 @@ import io.github.libxposed.api.XposedInterface;
  *
  * <p>金币宝盒 {@code BsGoldBoxServiceImpl.tryAttach}：挂到容器上才有 UI，短路入口。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class ExtraPurifyHook {
 

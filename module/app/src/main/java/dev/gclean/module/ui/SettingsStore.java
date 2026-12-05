@@ -14,7 +14,7 @@ import io.github.libxposed.service.XposedServiceHelper;
  * 模块 App 只读注入侧推送的状态快照（{@code StatusStore}）。
  * 旧 API 已删（审计 D4），防止出现第二套配置口径。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class SettingsStore {
 

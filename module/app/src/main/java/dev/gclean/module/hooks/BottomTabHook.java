@@ -21,7 +21,7 @@ import io.github.libxposed.api.XposedInterface;
  * <p>判断依据用 tab 上的文本（首页/剧场/商城/福利/我的），比枚举名直观，
  * 用户看到什么就关什么；取不到文本就放行，不会误伤。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class BottomTabHook {
 

@@ -30,7 +30,7 @@ import io.github.libxposed.api.XposedInterface;
  * <p>Google Play 版（{@code com.phoenix.read.oversea.gp}）没有 Reparo 类，
  * 自动跳过，不影响其余 hook。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class AntiTamperHook {
 

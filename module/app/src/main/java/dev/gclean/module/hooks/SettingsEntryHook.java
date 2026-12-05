@@ -31,7 +31,7 @@ import io.github.libxposed.api.XposedInterface;
  * 位置固定不随列表滚动，视觉上就是设置页的一部分。每次 onResume 检查一次，
  * 已存在就不重复添加（用 tag 标记）。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class SettingsEntryHook {
 

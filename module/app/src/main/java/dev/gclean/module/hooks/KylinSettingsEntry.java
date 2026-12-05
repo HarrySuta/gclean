@@ -36,7 +36,7 @@ import io.github.libxposed.api.XposedInterface;
  * <h3>安全</h3>
  * 全链路 try/catch，失败只打日志并自动退回浮层（{@code SettingsEntryHook}）。
  *
- * @author HarrySuta (GitHub: ilhmtfmlt2)
+ * @author HarrySuta (GitHub: HarrySuta)
  */
 public final class KylinSettingsEntry {
 
