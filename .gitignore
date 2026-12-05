@@ -56,3 +56,6 @@ outils.err
 build_err.txt
 *build_err.txt
 tmp_service.jar
+
+# 签名材料不入库
+module/keystore/
