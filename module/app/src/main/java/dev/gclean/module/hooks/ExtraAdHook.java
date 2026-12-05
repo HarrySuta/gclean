@@ -52,7 +52,11 @@ public final class ExtraAdHook {
                 "gclean.audio.patch", "ad.audio");
 
         if (n > 0) {
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_AD_GATE);
             GcleanLog.i("补充广告闸门: 安装 " + n + " 条 hook");
+        } else {
+            dev.gclean.module.HookRegistry.skip(dev.gclean.module.Constants.CAP_AD_GATE,
+                    "补充闸门方法未匹配");
         }
         return n;
     }

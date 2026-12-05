@@ -30,9 +30,12 @@ public final class DexIndex {
     private final List<String> mDexSources;
     private final List<String> mSplitDirs;
     private final String mDataDir;
+    /** 宿主版本号：缓存 key 必须带它（版本一变自动失效，不依赖 mtime 精度）。 */
+    private final String mVersion;
 
     public DexIndex(ApplicationInfo info) {
         mDataDir = info != null ? info.dataDir : null;
+        mVersion = info == null ? "?" : dev.gclean.module.HookPrefs.versionTag(info);
         List<String> sources = new ArrayList<>();
         if (info != null && info.sourceDir != null) {
             sources.add(info.sourceDir);
@@ -154,9 +157,9 @@ public final class DexIndex {
     private static final java.util.Map<String, Set<String>> sCache =
             new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** APK 指纹：大小 + 修改时间，宿主升级后自然失效。 */
+    /** APK 指纹：versionName/versionCode + 大小 + 修改时间，宿主升级后自然失效。 */
     private String key() {
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(mVersion).append(';');
         for (String p : mDexSources) {
             File f = new File(p);
             sb.append(f.length()).append(':').append(f.lastModified()).append(';');

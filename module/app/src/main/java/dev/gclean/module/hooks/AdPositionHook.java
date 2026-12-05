@@ -81,10 +81,11 @@ public final class AdPositionHook {
 
     private static final String CACHE_NAME = "gclean_dex.cache";
 
-    /** 宿主 APK 指纹：大小 + 修改时间，升级后自然失效。 */
+    /** 宿主 APK 指纹：versionName/versionCode + 大小 + 修改时间，升级后自然失效。 */
     private static String fingerprint(ApplicationInfo ai) {
         File f = new File(ai.sourceDir);
-        return f.length() + ":" + f.lastModified();
+        return dev.gclean.module.HookPrefs.versionTag(ai)
+                + "/" + f.length() + ":" + f.lastModified();
     }
 
     private static String readCache(ApplicationInfo ai, String fingerprint) {
@@ -143,6 +144,7 @@ public final class AdPositionHook {
                     .setId("gclean.gate." + className)
                     .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                     .intercept(chain -> {
+                        dev.gclean.module.HookRegistry.hit(dev.gclean.module.Constants.CAP_AD_GATE);
                         Object arg = chain.getArg(0);
                         if (arg instanceof String) {
                             String position = (String) arg;
@@ -162,6 +164,7 @@ public final class AdPositionHook {
                         }
                         return chain.proceed();
                     });
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_AD_GATE);
             GcleanLog.d("位置层 hook 已安装: " + className + "#" + method.getName());
             return 1;
         } catch (Throwable t) {

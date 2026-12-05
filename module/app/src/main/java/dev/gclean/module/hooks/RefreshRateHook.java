@@ -55,6 +55,7 @@ public final class RefreshRateHook {
                             if (lp.preferredDisplayModeId != 0) {
                                 int old = lp.preferredDisplayModeId;
                                 lp.preferredDisplayModeId = 0;
+                                dev.gclean.module.HookRegistry.hit(dev.gclean.module.Constants.CAP_REFRESH);
                                 int n = sCleared.incrementAndGet();
                                 if (n <= 10) {
                                     GcleanLog.i("高刷: 解除刷新率锁定 modeId " + old + " -> 跟随系统峰值");
@@ -63,6 +64,7 @@ public final class RefreshRateHook {
                         }
                         return chain.proceed();
                     });
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_REFRESH);
             GcleanLog.d("高刷 hook 已安装: Window#setAttributes");
             return 1;
         } catch (Throwable t) {

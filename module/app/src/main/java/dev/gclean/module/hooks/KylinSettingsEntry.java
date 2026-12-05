@@ -59,6 +59,8 @@ public final class KylinSettingsEntry {
         }
         Class<?> activity = HookUtil.load(cl, Constants.CLS_HONGGUO_SETTINGS);
         if (activity == null) {
+            dev.gclean.module.HookRegistry.skip(dev.gclean.module.Constants.CAP_ENTRY,
+                    "设置页类不存在");
             GcleanLog.d("漫剧入口: 找不到 " + Constants.CLS_HONGGUO_SETTINGS);
             return 0;
         }
@@ -85,6 +87,7 @@ public final class KylinSettingsEntry {
                         }
                         return result;
                     });
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_ENTRY);
             GcleanLog.i("漫剧入口: 已挂到 " + Constants.CLS_HONGGUO_SETTINGS);
             return 1;
         } catch (Throwable t) {
@@ -96,6 +99,9 @@ public final class KylinSettingsEntry {
     private static void insert(Activity activity) {
         try {
             ViewGroup recycler = findRecycler(activity);
+            if (recycler != null) {
+                dev.gclean.module.HookRegistry.hit(dev.gclean.module.Constants.CAP_ENTRY);
+            }
             if (recycler == null) {
                 GcleanLog.w("漫剧入口: 没找到 RecyclerView，退回浮层");
                 fallbackToOverlay(activity);

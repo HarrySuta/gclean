@@ -87,7 +87,7 @@ public final class FloatWindowPurifyHook {
             GcleanLog.i("浮层兜底: 已挂到 WindowManagerGlobal.addView（" + n + " 个重载）");
             // 这条兜底对任何 app 都有效，所以「屏蔽首页弹窗」应当算可用。
             // 否则漫剧（没有 pages.main.z）会把这一项判成不支持而隐藏。
-            FloatCleanHook.INSTALL_RESULT.put("purify.mainFloat", Boolean.TRUE);
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_PURIFY_MAIN_FLOAT);
         }
         return n;
     }

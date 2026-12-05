@@ -90,6 +90,7 @@ public final class BottomTabHook {
                         String label = labelOf(arg);
                         HookPrefs.refreshIfStale();
                         if (label != null && HookPrefs.hiddenTabs.contains(label)) {
+                            dev.gclean.module.HookRegistry.hit(dev.gclean.module.Constants.CAP_TABS);
                             GcleanLog.i("底部导航: 隐藏 " + label);
                             return null;
                         }
@@ -99,6 +100,7 @@ public final class BottomTabHook {
                         }
                         return result;
                     });
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_TABS);
             GcleanLog.i("底部导航 hook 已安装: " + add.getName());
             return 1;
         } catch (Throwable t) {

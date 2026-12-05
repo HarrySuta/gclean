@@ -25,7 +25,7 @@ public final class UiSchema {
     public static final class Item {
         public final String title;
         public final String desc;
-        /** 能力锚点 key，见 {@link CapabilityProbe}。为 null 表示无条件可用。 */
+        /** 功能台账 capKey，见 {@link Constants} 与 {@link HookRegistry}。为 null 表示无条件显示。 */
         public final String cap;
         /** 物理配置 key，可能多个。 */
         public final String[] keys;
@@ -63,65 +63,64 @@ public final class UiSchema {
     /** 广告拦截：按广告出现的位置分。 */
     public static final Group AD = new Group("ad", "广告拦截", "按广告出现的位置分类", new Item[]{
             sw("拦截短剧广告",
-                    "切集插播 · 横屏插入 · 暂停位 · 连播插入",
-                    CapabilityProbe.CAP_AD_GATE,
-                    "ad.series", "ad.shortVideoAdEnable", "ad.landscapeInsertAdEnable",
-                    "ad.enableMultiSeriesFlowAd"),
+                    "切集插播 · 横屏插入 · 暂停位 · 连播插入（不影响激励视频与金币任务）",
+                    Constants.CAP_AD_GATE,
+                    "ad.series"),
             sw("拦截推荐流广告",
                     "首页信息流里混进来的广告卡",
-                    CapabilityProbe.CAP_AD_GATE,
+                    Constants.CAP_AD_GATE,
                     "ad.feed"),
             sw("拦截开屏广告",
                     "启动 App 时全屏展示的广告",
-                    CapabilityProbe.CAP_AD_GATE,
+                    Constants.CAP_AD_GATE,
                     "ad.splash"),
             sw("拦截评论区广告",
                     "评论列表里插入的推广",
-                    CapabilityProbe.CAP_AD_GATE,
+                    Constants.CAP_AD_GATE,
                     "ad.comment"),
             sw("拦截内容广告",
                     "故事插页 · 创作者广告 · 短视频进度条插入",
-                    CapabilityProbe.CAP_AD_GATE,
+                    Constants.CAP_AD_GATE,
                     "ad.content"),
             sw("拦截听书广告",
                     "听书信息流与贴片",
-                    CapabilityProbe.CAP_AD_GATE,
+                    Constants.CAP_AD_GATE,
                     "ad.audio"),
             sw("拦截阅读器广告",
                     "阅读页内的 banner、文字链、翻页间隙",
-                    CapabilityProbe.CAP_AD_GATE,
+                    Constants.CAP_AD_GATE,
                     "ad.reader"),
             sw("拦截未知广告位",
                     "清单外由宿主新增的被动广告（自动兜底）",
-                    CapabilityProbe.CAP_AD_GATE,
+                    Constants.CAP_AD_GATE,
                     "ad.unknown"),
             sw("拦截广告 SDK 网络请求",
-                    "让穿山甲 / 巨量引擎等广告域解析失败，广告拉不到就不显示",
-                    CapabilityProbe.CAP_AD_GATE,
+                    "让穿山甲 / 巨量引擎等广告域解析失败（主线数据证实无效，仅理论兜底）",
+                    Constants.CAP_AD_NET,
                     "ad.net"),
     });
 
     /** 界面净化：按用户看到的「什么东西」分。 */
     public static final Group PURIFY = new Group("purify", "界面净化", "浮在界面上的推广元素", new Item[]{
             sw("屏蔽金币红包挂件",
-                    "首页和播放页浮着的金币 / 红包 / 签到入口",
-                    CapabilityProbe.CAP_PURIFY_PENDANT,
+                    "首页和播放页浮着的金币 / 红包 / 签到入口（只隐藏入口，不影响已获得的奖励）",
+                    Constants.CAP_PURIFY_PENDANT,
                     "purify.pendant", "purify.pendantTips"),
             sw("屏蔽首页弹窗",
                     "进首页时弹出的活动 / 福利浮层",
-                    CapabilityProbe.CAP_PURIFY_MAIN_FLOAT,
+                    Constants.CAP_PURIFY_MAIN_FLOAT,
                     "purify.mainFloat"),
             sw("屏蔽继续观看悬浮球",
                     "退出播放页后浮在屏幕上的「继续观看」球",
-                    CapabilityProbe.CAP_PURIFY_CONTINUE_BALL,
+                    Constants.CAP_PURIFY_CONTINUE_BALL,
                     "purify.continueBall"),
             sw("屏蔽提现引导条",
                     "冷启动时冒出来的提现 / 做任务提示",
-                    CapabilityProbe.CAP_PURIFY_GROWTH_M,
+                    Constants.CAP_PURIFY_GROWTH_M,
                     "purify.growth.m", "purify.growth.cash"),
             sw("精简我的页推广入口",
                     "「我的」页里的金币 / 提现 / 小游戏推广格",
-                    CapabilityProbe.CAP_PURIFY_MINE,
+                    Constants.CAP_PURIFY_MINE,
                     "purify.mine"),
     });
 
@@ -136,7 +135,7 @@ public final class UiSchema {
             String label = TAB_LABELS[i];
             items[i] = new Item("隐藏" + label,
                     "打开后底栏不再显示「" + label + "」",
-                    CapabilityProbe.CAP_TABS, "tab", label);
+                    Constants.CAP_TABS, "tab", label);
         }
         return new Group("tabs", "底部导航", "逐项勾选要隐藏的 tab", items);
     }
@@ -144,16 +143,16 @@ public final class UiSchema {
     /** 显示：跟性能/外观有关。 */
     public static final Group DISPLAY = new Group("display", "显示", "屏幕刷新率与播放", new Item[]{
             sw("强制高刷",
-                    "让红果跑满屏幕刷新率，滑动更跟手",
+                    "让红果跑满屏幕刷新率（阅读器等被钉低档的页面）",
                     null,
                     HookPrefs.KEY_REFRESH),
             sw("强制 1080P 画质",
                     "起播时把画质替换为最高档（源不支持会自动回退）",
-                    CapabilityProbe.CAP_PLAY_QUALITY,
+                    Constants.CAP_PLAY_QUALITY,
                     "play.quality"),
             sw("默认 1.5x 倍速",
                     "起播时生效；长按临时倍速与手动调速不受影响",
-                    CapabilityProbe.CAP_PLAY_SPEED,
+                    Constants.CAP_PLAY_SPEED,
                     "play.speed"),
     });
 
@@ -214,3 +213,4 @@ public final class UiSchema {
         return missing;
     }
 }
+

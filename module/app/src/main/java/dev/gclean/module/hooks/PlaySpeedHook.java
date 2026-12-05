@@ -66,11 +66,15 @@ public final class PlaySpeedHook {
     public static int install(XposedInterface xposed, ClassLoader cl) {
         Class<?> cls = HookUtil.load(cl, CLS_PARAMS);
         if (cls == null) {
+            dev.gclean.module.HookRegistry.skip(dev.gclean.module.Constants.CAP_PLAY_SPEED,
+                    "PlaybackParams 类不存在");
             GcleanLog.d("播放调优: 无 PlaybackParams，倍速跳过");
             return 0;
         }
         Method setSpeed = HookUtil.methodOf(cls, "setSpeed", "float");
         if (setSpeed == null) {
+            dev.gclean.module.HookRegistry.skip(dev.gclean.module.Constants.CAP_PLAY_SPEED,
+                    "setSpeed(float) 不存在");
             GcleanLog.d("播放调优: PlaybackParams 没有 setSpeed(float)");
             return 0;
         }
@@ -97,6 +101,7 @@ public final class PlaySpeedHook {
                         if (Math.abs(v - TARGET) < 0.001f) {
                             return chain.proceed();   // 已经是目标值，不用改
                         }
+                        dev.gclean.module.HookRegistry.hit(dev.gclean.module.Constants.CAP_PLAY_SPEED);
                         if (!sLogged) {
                             sLogged = true;
                             GcleanLog.i("播放调优: 倍速 " + v + " -> " + TARGET);
@@ -123,6 +128,7 @@ public final class PlaySpeedHook {
             // 起播后再贴一次能覆盖这种时序。
             n += hookPlayReapply(xposed, cl, "com.ss.ttvideoengine.TTVideoEngine");
             n += hookPlayReapply(xposed, cl, "com.ss.ttvideoengine.TTVideoEngineImpl");
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_PLAY_SPEED);
             GcleanLog.i("播放调优: 倍速 arm " + n + " 处（setSpeed + setPlaybackParams + 起播重贴）");
             return n;
         } catch (Throwable t) {

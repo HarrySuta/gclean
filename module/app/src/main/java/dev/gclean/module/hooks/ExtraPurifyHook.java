@@ -90,6 +90,8 @@ public final class ExtraPurifyHook {
                             if (arg instanceof Enum) {
                                 String name = ((Enum<?>) arg).name();
                                 if (name.startsWith("TOAST_") || "BOOK_SNAPSHOT".equals(name)) {
+                                    dev.gclean.module.HookRegistry.hit(
+                                            dev.gclean.module.Constants.CAP_PURIFY_MAIN_FLOAT);
                                     if (LOGGED.add("toast:" + name)) {
                                         GcleanLog.i("补充净化: 拦截首页推荐浮窗 " + name
                                                 + "（" + enumName + "）");
@@ -103,6 +105,12 @@ public final class ExtraPurifyHook {
             } catch (Throwable t) {
                 GcleanLog.d("补充净化: mainFloat hook 失败 " + t);
             }
+        }
+        if (n > 0) {
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_PURIFY_MAIN_FLOAT);
+        } else {
+            dev.gclean.module.HookRegistry.skip(dev.gclean.module.Constants.CAP_PURIFY_MAIN_FLOAT,
+                    "pages.main.p1 不存在（该宿主无此途径）");
         }
         return n;
     }
@@ -145,7 +153,14 @@ public final class ExtraPurifyHook {
             xposed.hook(show)
                     .setId("extrapurify.mine.cell")
                     .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                    .intercept(chain -> HookPrefs.isOn("purify.mine") ? Boolean.FALSE : chain.proceed());
+                    .intercept(chain -> {
+                        if (!HookPrefs.isOn("purify.mine")) {
+                            return chain.proceed();
+                        }
+                        dev.gclean.module.HookRegistry.hit(
+                                dev.gclean.module.Constants.CAP_PURIFY_MINE);
+                        return Boolean.FALSE;
+                    });
             n++;
             GcleanLog.i("补充净化: 我的页推广格 → 隐藏");
         } catch (Throwable t) {
@@ -160,11 +175,24 @@ public final class ExtraPurifyHook {
             xposed.hook(mini)
                     .setId("extrapurify.mine.minigame")
                     .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                    .intercept(chain -> HookPrefs.isOn("purify.mine") ? Boolean.TRUE : chain.proceed());
+                    .intercept(chain -> {
+                        if (!HookPrefs.isOn("purify.mine")) {
+                            return chain.proceed();
+                        }
+                        dev.gclean.module.HookRegistry.hit(
+                                dev.gclean.module.Constants.CAP_PURIFY_MINE);
+                        return Boolean.TRUE;
+                    });
             n++;
             GcleanLog.i("补充净化: 小游戏卡 → 隐藏");
         } catch (Throwable t) {
             GcleanLog.d("补充净化: minigame hook 失败 " + t);
+        }
+        if (n > 0) {
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_PURIFY_MINE);
+        } else {
+            dev.gclean.module.HookRegistry.skip(dev.gclean.module.Constants.CAP_PURIFY_MINE,
+                    "mine cells 方法未匹配");
         }
         return n;
     }
@@ -192,6 +220,8 @@ public final class ExtraPurifyHook {
                         .intercept(chain -> {
                             Object r = chain.proceed();
                             if (HookPrefs.isOn("purify.pendant")) {
+                                dev.gclean.module.HookRegistry.hit(
+                                        dev.gclean.module.Constants.CAP_PURIFY_PENDANT);
                                 hideItemView(chain.getThisObject());
                             }
                             return r;
@@ -245,6 +275,9 @@ public final class ExtraPurifyHook {
             }
             n += HookUtil.hookNoOp(xposed, m, "extrapurify.goldbox.tryAttach");
             GcleanLog.i("补充净化: 已短路金币宝盒 tryAttach");
+        }
+        if (n > 0) {
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_PURIFY_PENDANT);
         }
         return n;
     }

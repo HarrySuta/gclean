@@ -74,7 +74,10 @@ final class HookUtil {
             xposed.hook(method)
                     .setId(id)
                     .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                    .intercept(chain -> Boolean.FALSE);
+                    .intercept(chain -> {
+                        dev.gclean.module.HookRegistry.hitById(id);
+                        return Boolean.FALSE;
+                    });
             return 1;
         } catch (Throwable t) {
             GcleanLog.d("hook 失败(跳过): " + id + " " + t);
@@ -96,7 +99,10 @@ final class HookUtil {
             xposed.hook(method)
                     .setId(id)
                     .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                    .intercept(chain -> null);
+                    .intercept(chain -> {
+                        dev.gclean.module.HookRegistry.hitById(id);
+                        return null;
+                    });
             return 1;
         } catch (Throwable t) {
             GcleanLog.d("hook 失败(跳过): " + id + " " + t);
@@ -135,8 +141,13 @@ final class HookUtil {
             xposed.hook(m)
                     .setId(id)
                     .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                    .intercept(chain -> dev.gclean.module.HookPrefs.isOn(prefsKey)
-                            ? Boolean.FALSE : chain.proceed());
+                    .intercept(chain -> {
+                        if (dev.gclean.module.HookPrefs.isOn(prefsKey)) {
+                            dev.gclean.module.HookRegistry.hitById(id);
+                            return Boolean.FALSE;
+                        }
+                        return chain.proceed();
+                    });
             return 1;
         } catch (Throwable t) {
             GcleanLog.d("hook 失败(跳过): " + id + " " + t);

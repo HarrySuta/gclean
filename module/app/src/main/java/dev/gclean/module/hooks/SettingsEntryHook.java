@@ -47,6 +47,7 @@ public final class SettingsEntryHook {
         n += hookActivity(xposed, cl, Constants.CLS_KMP_SETTINGS);
         n += hookActivity(xposed, cl, Constants.CLS_HONGGUO_SETTINGS);
         if (n > 0) {
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_ENTRY);
             GcleanLog.i("设置入口: 已挂到红果设置页");
         }
         return n;

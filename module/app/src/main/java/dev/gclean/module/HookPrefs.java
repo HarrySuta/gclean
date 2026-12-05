@@ -281,6 +281,21 @@ public final class HookPrefs {
         }
     }
 
+    /** 版本标签 "versionName/versionCode"（缓存 key 与状态上报共用）。 */
+    public static String versionTag(android.content.pm.ApplicationInfo ai) {
+        try {
+            Context c = hostContext();
+            if (c != null && ai != null) {
+                android.content.pm.PackageInfo pi = c.getPackageManager()
+                        .getPackageInfo(ai.packageName, 0);
+                return pi.versionName + "/" + pi.versionCode;
+            }
+        } catch (Throwable ignored) {
+            // 拿不到就退回未知
+        }
+        return "?";
+    }
+
     /** 注入进程里拿 Application Context（用于访问 ContentProvider）。 */
     private static Context currentContext() {
         try {

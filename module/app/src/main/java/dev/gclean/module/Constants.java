@@ -47,6 +47,94 @@ public final class Constants {
     public static final Set<String> TARGET_PACKAGES = Collections.unmodifiableSet(
             new LinkedHashSet<>(Arrays.asList(PKG_HONGGUO, PKG_MANJU)));
 
+    // ───────────────────────── 功能台账 capKey 全集 ─────────────────────────
+    // 面板开关显隐 / 扫描诊断 / 诊断信息 三处共用这一份 key 集合与用户可读名。
+
+    public static final String CAP_AD_GATE = "ad.gate";
+    public static final String CAP_AD_SPLASH = "ad.splash";
+    /** 广告 SDK 网络请求（独立台账，不蹭 ad.gate）。 */
+    public static final String CAP_AD_NET = "ad.net";
+    public static final String CAP_TABS = "tabs";
+    public static final String CAP_PURIFY_PENDANT = "purify.pendant";
+    public static final String CAP_PURIFY_PENDANT_TIPS = "purify.pendantTips";
+    public static final String CAP_PURIFY_MAIN_FLOAT = "purify.mainFloat";
+    public static final String CAP_PURIFY_CONTINUE_BALL = "purify.continueBall";
+    public static final String CAP_PURIFY_GROWTH_M = "purify.growth.m";
+    public static final String CAP_PURIFY_GROWTH_CASH = "purify.growth.cash";
+    public static final String CAP_PURIFY_MINE = "purify.mine";
+    public static final String CAP_PLAY_QUALITY = "play.quality";
+    public static final String CAP_PLAY_SPEED = "play.speed";
+    public static final String CAP_REFRESH = "refresh";
+    /** 设置页入口（诊断用，不参与面板显隐）。 */
+    public static final String CAP_ENTRY = "entry";
+
+    /** 净化类 capKey（供 hook id 前缀映射）。 */
+    public static final String[] PURIFY_CAP_KEYS = {
+            CAP_PURIFY_PENDANT, CAP_PURIFY_PENDANT_TIPS, CAP_PURIFY_MAIN_FLOAT,
+            CAP_PURIFY_CONTINUE_BALL, CAP_PURIFY_GROWTH_M, CAP_PURIFY_GROWTH_CASH,
+            CAP_PURIFY_MINE,
+    };
+
+    /** 全部 capKey（诊断/弹窗排序用）。 */
+    public static final String[] ALL_CAP_KEYS = {
+            CAP_AD_GATE, CAP_AD_SPLASH, CAP_AD_NET,
+            CAP_PURIFY_PENDANT, CAP_PURIFY_PENDANT_TIPS, CAP_PURIFY_MAIN_FLOAT,
+            CAP_PURIFY_CONTINUE_BALL, CAP_PURIFY_GROWTH_M, CAP_PURIFY_GROWTH_CASH,
+            CAP_PURIFY_MINE, CAP_TABS, CAP_PLAY_QUALITY, CAP_PLAY_SPEED,
+            CAP_REFRESH, CAP_ENTRY,
+    };
+
+    /** capKey → 用户可读名（诊断弹窗逐行标题用，与面板文案同源）。 */
+    public static String labelOf(String capKey) {
+        switch (capKey) {
+            case CAP_AD_GATE:
+                return "位置层拦截（切集/信息流等广告位）";
+            case CAP_AD_SPLASH:
+                return "开屏 / 全屏广告";
+            case CAP_AD_NET:
+                return "广告 SDK 网络请求";
+            case CAP_TABS:
+                return "底部导航";
+            case CAP_PURIFY_PENDANT:
+                return "金币红包挂件";
+            case CAP_PURIFY_PENDANT_TIPS:
+                return "一键领红包";
+            case CAP_PURIFY_MAIN_FLOAT:
+                return "首页弹窗 / 浮层";
+            case CAP_PURIFY_CONTINUE_BALL:
+                return "继续观看悬浮球";
+            case CAP_PURIFY_GROWTH_M:
+                return "提现引导条（m）";
+            case CAP_PURIFY_GROWTH_CASH:
+                return "提现引导条（cash）";
+            case CAP_PURIFY_MINE:
+                return "我的页推广入口";
+            case CAP_PLAY_QUALITY:
+                return "1080P 画质";
+            case CAP_PLAY_SPEED:
+                return "1.5x 倍速";
+            case CAP_REFRESH:
+                return "强制高刷";
+            case CAP_ENTRY:
+                return "设置页入口";
+            default:
+                return capKey;
+        }
+    }
+
+    /**
+     * 兼容表（README 同源）。两侧缓存与「版本超出适配表」判定都读它。
+     * 注意：代码里没有版本门控，适配靠「类/方法存在性」；此表只用于**状态展示**。
+     */
+    public static final Map<String, String[]> COMPAT = buildCompat();
+
+    private static Map<String, String[]> buildCompat() {
+        Map<String, String[]> m = new LinkedHashMap<>();
+        m.put(PKG_HONGGUO, new String[]{"7.2.5.32", "7.4.7.32"});
+        m.put(PKG_MANJU, new String[]{"7.4.7.32"});
+        return Collections.unmodifiableMap(m);
+    }
+
     /** 广告位判定接口（实现类被混淆，靠 DEX 反查）。 */
     public static final String IFACE_AD_CONFIG_MANAGER = "com.dragon.read.ad.manager.NsAdConfigManagerApi";
     /** 广告能力门面，类名稳定，可作为兜底 hook 点。 */

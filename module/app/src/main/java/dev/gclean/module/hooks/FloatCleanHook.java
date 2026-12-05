@@ -67,14 +67,7 @@ public final class FloatCleanHook {
     private FloatCleanHook() {
     }
 
-    /**
-     * 每个净化开关的 hook 是否真的装上。
-     *
-     * <p>UI 面板据此显示开关——**类能加载不代表 hook 装上了**（漫剧的类都在，
-     * 但方法签名不同，只有 3 个 hook 真装上，UI 却显示 4 项可用）。
-     */
-    public static final java.util.Map<String, Boolean> INSTALL_RESULT =
-            new java.util.concurrent.ConcurrentHashMap<>();
+    // 安装结果统一写 HookRegistry（旧 INSTALL_RESULT 已移除，杜绝双口径）。
 
     public static int install(XposedInterface xposed, ClassLoader cl) {
         int installed = 0;
@@ -204,15 +197,19 @@ public final class FloatCleanHook {
         // UI 上「屏蔽提现引导条」对应两个 key（growth.m + growth.cash），
         // 任一装上就算可用——不然漫剧只有 cash 能装上时开关会被隐藏
         if (growthCash > 0) {
-            INSTALL_RESULT.put("purify.growth.m", Boolean.TRUE);
+            dev.gclean.module.HookRegistry.mounted("purify.growth.m");
         }
 
         return installed;
     }
 
-    /** 记录 hook 是否装上，供 UI 的能力探测用。 */
+    /** 记录 hook 是否装上（写入统一台账 HookRegistry）。 */
     private static int record(String purifyKey, int n) {
-        INSTALL_RESULT.put(purifyKey, n > 0);
+        if (n > 0) {
+            dev.gclean.module.HookRegistry.mounted(purifyKey);
+        } else {
+            dev.gclean.module.HookRegistry.skip(purifyKey, "目标类/挂载方法未匹配");
+        }
         return n;
     }
 
@@ -278,6 +275,7 @@ public final class FloatCleanHook {
                         if (!HookPrefs.isOn(purifyKey)) {
                             return chain.proceed();
                         }
+                        dev.gclean.module.HookRegistry.hitById("gclean.purify." + purifyKey);
                         GcleanLog.i("净化: 屏蔽" + label);
                         return null;
                     });

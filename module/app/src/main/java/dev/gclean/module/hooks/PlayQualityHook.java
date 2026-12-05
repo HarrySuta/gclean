@@ -42,6 +42,8 @@ public final class PlayQualityHook {
     public static int install(XposedInterface xposed, ClassLoader cl) {
         sMaxRes = staticResolution(cl);
         if (sMaxRes == null) {
+            dev.gclean.module.HookRegistry.skip(dev.gclean.module.Constants.CAP_PLAY_QUALITY,
+                    "Resolution 枚举档位没找到");
             GcleanLog.w("播放调优: 找不到 Resolution.ExtremelyHigh，画质跳过");
             return 0;
         }
@@ -55,7 +57,11 @@ public final class PlayQualityHook {
         // 辅助：档位列表里补 1080P（让画质菜单能选到）
         n += hookSupportResolutions(xposed, cl);
         if (n > 0) {
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_PLAY_QUALITY);
             GcleanLog.i("播放调优: 画质 hook " + n + " 条（" + QUALITY + "）");
+        } else {
+            dev.gclean.module.HookRegistry.skip(dev.gclean.module.Constants.CAP_PLAY_QUALITY,
+                    "configResolution 方法未匹配");
         }
         return n;
     }
@@ -86,6 +92,7 @@ public final class PlayQualityHook {
                             if (!HookPrefs.isOn("play.quality")) {
                                 return chain.proceed();
                             }
+                            dev.gclean.module.HookRegistry.hit(dev.gclean.module.Constants.CAP_PLAY_QUALITY);
                             if (!sLogged) {
                                 sLogged = true;
                                 Object orig = chain.getArg(0);

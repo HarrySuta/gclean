@@ -563,55 +563,14 @@ public final class InHostPanel {
     // ───────────────────────── 能力判断 ─────────────────────────
 
     /**
-     * 注入进程里的能力判断：直接 {@code Class.forName}。
+     * 开关显隐：**只读注入侧台账**（{@link HookRegistry}，每个 hook 安装时登记的真实结果）。
      *
-     * <p>模块 App 那边扫 APK（{@link CapabilityProbe#probe}），这里在宿主进程内直接加载类——
-     * 更快也更准（类真能加载才算支持）。两边的锚点表是同一份。
-     *
-     * <p>**结果缓存**：同一个进程内类能不能加载是稳定的，不用每次渲染都反射。
+     * <p>不再用 Class.forName 猜「类在不在」——类在 ≠ hook 挂上了（漫剧历史问题：
+     * 类都在、方法签名变了、开关按了没反应）。台账与扫描诊断弹窗、复制诊断信息同源。
      */
     private static boolean supported(Activity a, String capKey) {
-        if (capKey == null) {
-            return true;   // 无锚点 = 无条件可用
-        }
-        Boolean cached = CAP_CACHE.get(capKey);
-        if (cached != null) {
-            return cached;
-        }
-        String cls = CapabilityProbe.anchorClass(capKey);
-        if (cls == null) {
-            CAP_CACHE.put(capKey, Boolean.TRUE);
-            return true;
-        }
-        // 净化类的能力：**优先看 hook 是否真的装上**。
-        // 类能加载不代表 hook 装上了（漫剧的类都在但方法签名不同，只有 3 个 hook 真装上，
-        // UI 却照着类能加载显示 4 项可用——开关按了没反应）。
-        Boolean installed = dev.gclean.module.hooks.FloatCleanHook.INSTALL_RESULT.get(capKey);
-        if (installed != null) {
-            CAP_CACHE.put(capKey, installed);
-            return installed;
-        }
-        // 一个能力可能有多个候选类（用 | 分隔），任一能加载就算支持。
-        // 例：增长条短剧是 polaris.cold.start.l，漫剧是 qQgGq。
-        boolean ok = false;
-        for (String one : cls.split("\\|")) {
-            if (one.isEmpty()) {
-                continue;
-            }
-            try {
-                Class.forName(one, false, a.getClassLoader());
-                ok = true;
-                break;
-            } catch (Throwable ignored) {
-                // 试下一个候选
-            }
-        }
-        CAP_CACHE.put(capKey, ok);
-        return ok;
+        return HookRegistry.available(capKey);
     }
-
-    private static final java.util.Map<String, Boolean> CAP_CACHE =
-            new java.util.concurrent.ConcurrentHashMap<>();
 
     // ───────────────────────── 配置读写 ─────────────────────────
 

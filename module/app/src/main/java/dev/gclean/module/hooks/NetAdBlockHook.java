@@ -48,6 +48,7 @@ public final class NetAdBlockHook {
                         Object arg = chain.getArg(0);
                         String host = arg instanceof String ? (String) arg : null;
                         if (host != null && HookPrefs.isOn("ad.net") && isAdHost(host)) {
+                            dev.gclean.module.HookRegistry.hit(dev.gclean.module.Constants.CAP_AD_NET);
                             if (LOGGED.add(host)) {
                                 GcleanLog.i("网络层: 拒绝解析广告域名 " + host);
                             }
@@ -55,6 +56,7 @@ public final class NetAdBlockHook {
                         }
                         return chain.proceed();
                     });
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_AD_NET);
             GcleanLog.i("网络层: 广告域名拦截已安装");
             return 1;
         } catch (Throwable t) {

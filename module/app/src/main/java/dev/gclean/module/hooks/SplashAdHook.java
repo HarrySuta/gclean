@@ -79,6 +79,12 @@ public final class SplashAdHook {
         n += hookReturnFalse(xposed, methodOf(load(cl, CLS_NS_AD), "enableSeriesFeedTopViewAd"),
                 "gclean.splash.seriesTopView");
 
+        if (n > 0) {
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_AD_SPLASH);
+        } else {
+            dev.gclean.module.HookRegistry.skip(dev.gclean.module.Constants.CAP_AD_SPLASH,
+                    "开屏目标类/方法未匹配");
+        }
         GcleanLog.i("开屏/全屏广告: 安装 " + n + " 条 hook");
         return n;
     }
@@ -123,6 +129,12 @@ public final class SplashAdHook {
                 }
                 n += hookReturnFalse(xposed, m, "gclean.splash.manager:" + name + "#" + m.getName());
             }
+        }
+        if (n > 0) {
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_AD_SPLASH);
+        } else {
+            dev.gclean.module.HookRegistry.skip(dev.gclean.module.Constants.CAP_AD_SPLASH,
+                    "全屏判定方法未匹配");
         }
         GcleanLog.i("全屏广告: 实现类 " + impls + "，判定方法 " + n + " 条");
         return n;

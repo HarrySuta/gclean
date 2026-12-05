@@ -60,11 +60,15 @@ public final class NativeSettingsEntry {
     public static int install(XposedInterface xposed, ClassLoader cl) {
         Class<?> page = HookUtil.load(cl, CLS_SETTINGS_PAGE);
         if (page == null) {
+            dev.gclean.module.HookRegistry.skip(dev.gclean.module.Constants.CAP_ENTRY,
+                    "设置页门面类不存在（旧版本）");
             GcleanLog.d("原生入口: 找不到设置页门面类");
             return 0;
         }
         Method rowsMethod = findRowsMethod(page);
         if (rowsMethod == null) {
+            dev.gclean.module.HookRegistry.skip(dev.gclean.module.Constants.CAP_ENTRY,
+                    "行列表方法未匹配");
             GcleanLog.d("原生入口: 没找到组装行列表的方法");
             return 0;
         }
@@ -88,6 +92,7 @@ public final class NativeSettingsEntry {
                             return original;
                         }
                     });
+            dev.gclean.module.HookRegistry.mounted(dev.gclean.module.Constants.CAP_ENTRY);
             GcleanLog.i("原生入口: 定位到 " + CLS_SETTINGS_PAGE + "#" + rowsMethod.getName());
             return 1;
         } catch (Throwable t) {
