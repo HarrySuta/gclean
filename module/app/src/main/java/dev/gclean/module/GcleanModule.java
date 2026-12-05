@@ -19,7 +19,6 @@ import dev.gclean.module.hooks.ExtraAdHook;
 import dev.gclean.module.hooks.FloatCleanHook;
 import dev.gclean.module.hooks.KylinSettingsEntry;
 import dev.gclean.module.hooks.NativeSettingsEntry;
-import dev.gclean.module.hooks.RecyclerViewEntryHook;
 import dev.gclean.module.hooks.RefreshRateHook;
 import dev.gclean.module.hooks.SettingsEntryHook;
 import dev.gclean.module.hooks.SplashAdHook;
@@ -165,13 +164,8 @@ public class GcleanModule extends XposedModule {
         }
 
         // 漫剧的设置页是原生 RecyclerView（红果短剧是 Compose），走另一条插入路径
-        try {
-            // 暫时停用：往宿主的 RecyclerView 里插项，ViewHolder 类型不匹配会把设置页搞崩。
-        // 等找到可靠的插法再开。漫剧的入口先走浮层兜底（SettingsEntryHook）。
-        // RecyclerViewEntryHook.install(this, cl);
-        } catch (Throwable t) {
-            GcleanLog.e("设置入口(RecyclerView)安装失败", t);
-        }
+        // （RecyclerView 插桩已删：ViewHolder 类型不匹配会崩设置页（a72f31a），
+        //  漫剧入口现走 KylinSettingsEntry 置顶行 + SettingsEntryHook 浮层兜底。）
 
         // 设置页入口：优先做成宿主原生的一行（改 Compose 的数据源），
         // 结构对不上才退回「底部浮层卡片」这个次优方案。
