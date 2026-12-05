@@ -64,10 +64,8 @@ public final class HookPrefs {
             "ad.reader",     // 阅读器（番茄系形态，红果命中与否都无害）
             "ad.unknown",    // 宿主新增、清单里没有的位置
             "ad.net",        // 网络层：广告 SDK 域名解析拦截
-            // 广告配置字段（配置层改写，第二道保险）
-            "ad.shortVideoAdEnable",
-            "ad.landscapeInsertAdEnable",
-            "ad.enableMultiSeriesFlowAd",
+            // （孤儿键 ad.shortVideoAdEnable/landscapeInsertAdEnable/enableMultiSeriesFlowAd
+            //  已删：e44 实证「写而不读」，配置层改写只认 ad.series 等分类键。）
             // 界面净化
             "purify.pendant",
             "purify.pendantTips",
