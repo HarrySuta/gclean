@@ -40,8 +40,69 @@ public final class ExtraPurifyHook {
         n += hookRedPacket(xposed, cl);
         n += hookGoldBoxAttach(xposed, cl);
         n += hookMineCells(xposed, cl);
+        n += hookMainRecommendFloat(xposed, cl);
         if (n > 0) {
-            GcleanLog.i("补充净化: 红包卡片/金币宝盒/我的页 共 " + n + " 条");
+            GcleanLog.i("补充净化: 红包卡片/金币宝盒/我的页/首页浮窗 共 " + n + " 条");
+        }
+        return n;
+    }
+
+    /**
+     * 首页推荐悬浮窗/插屏的**源头**拦截（mytomato v1.9.24 实测）。
+     *
+     * <p>宿主在 {@code pages.main.p1}（MainDataHelper）里用 {@code f(Activity, MessageType)}
+     * 分派 TOAST_GOLD / TOAST_CASH / TOAST_OPERATION / BOOK_SNAPSHOT——运营浮窗的文案和
+     * 落地页全部由服务端下发，本地没有固定关键词。所以只能在这个入口按消息类型短路，
+     * 连 View 都不让它创建（比事后移除干净，用户看不到闪烁）。
+     *
+     * <p>漫剧没有这个类，找不到就跳过；那边由 {@code FloatWindowPurifyHook} 兜底。
+     */
+    private static int hookMainRecommendFloat(XposedInterface xposed, ClassLoader cl) {
+        Class<?> cls = HookUtil.load(cl, "com.dragon.read.pages.main.p1");
+        if (cls == null) {
+            GcleanLog.d("补充净化: 无 pages.main.p1（漫剧正常跳过）");
+            return 0;
+        }
+        int n = 0;
+        for (Method m : cls.getDeclaredMethods()) {
+            if (!"f".equals(m.getName()) || m.getParameterCount() < 2) {
+                continue;
+            }
+            Class<?>[] p = m.getParameterTypes();
+            // 第二个参数是枚举（MessageType）
+            if (!p[1].isEnum()) {
+                continue;
+            }
+            final String enumName = p[1].getName();
+            try {
+                xposed.deoptimize(m);
+            } catch (Throwable ignored) {
+            }
+            try {
+                xposed.hook(m)
+                        .setId("extrapurify.mainFloat." + m.getName())
+                        .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                        .intercept(chain -> {
+                            if (!HookPrefs.isOn("purify.mainFloat")) {
+                                return chain.proceed();
+                            }
+                            Object arg = chain.getArg(1);
+                            if (arg instanceof Enum) {
+                                String name = ((Enum<?>) arg).name();
+                                if (name.startsWith("TOAST_") || "BOOK_SNAPSHOT".equals(name)) {
+                                    if (LOGGED.add("toast:" + name)) {
+                                        GcleanLog.i("补充净化: 拦截首页推荐浮窗 " + name
+                                                + "（" + enumName + "）");
+                                    }
+                                    return null;   // 不创建浮窗
+                                }
+                            }
+                            return chain.proceed();
+                        });
+                n++;
+            } catch (Throwable t) {
+                GcleanLog.d("补充净化: mainFloat hook 失败 " + t);
+            }
         }
         return n;
     }
