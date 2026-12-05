@@ -160,7 +160,7 @@ public class SettingsActivity extends Activity {
     private LinearLayout card(String title) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackground(UiKit.round(mP.card, UiKit.dp(this, 14)));
+        box.setBackground(UiKit.round(mP.card, UiKit.dp(this, 18)));
         box.setPadding(UiKit.dp(this, 16), UiKit.dp(this, 12), UiKit.dp(this, 16), UiKit.dp(this, 10));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -202,38 +202,6 @@ public class SettingsActivity extends Activity {
         mStatusCard.addView(hostRow(a));
         mStatusCard.addView(UiKit.divider(this, mP.line));
         mStatusCard.addView(hostRow(b));
-
-        // 摘要行（DOUX「N 项异常 · 通过」）：运行状态的总和，点击进诊断弹窗
-        mStatusCard.addView(UiKit.divider(this, mP.line));
-        LinearLayout sumRow = new LinearLayout(this);
-        sumRow.setOrientation(LinearLayout.HORIZONTAL);
-        sumRow.setGravity(Gravity.CENTER_VERTICAL);
-        sumRow.setPadding(0, UiKit.dp(this, 11), 0, UiKit.dp(this, 11));
-        sumRow.setOnClickListener(v -> ScanDialog.show(this, null));
-        TextView sk = UiKit.text(this, "总判断", 13, mP.title, false);
-        sk.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        sumRow.addView(sk);
-        int pass = 0;
-        int bad = 0;
-        for (HostState h : new HostState[]{a, b}) {
-            if (!h.connected) {
-                bad++;
-                continue;
-            }
-            for (String[] v : h.snap.keys.values()) {
-                if (HookRegistry.SKIP.equals(v[0])) {
-                    bad++;
-                } else {
-                    pass++;
-                }
-            }
-        }
-        String sum = (pass == 0 && bad <= 2) ? "打开宿主后同步摘要"
-                : (bad == 0 ? pass + " 项全部就绪" : bad + " 项异常 · 通过 " + pass);
-        sumRow.addView(UiKit.text(this, sum + "  ›", 12,
-                bad > 0 ? mP.warn : mP.accent, false));
-        mStatusCard.addView(sumRow);
     }
 
     /** 独立判定：已连接 = 当前安装版本有对应注入快照且在兼容表内。 */

@@ -134,7 +134,7 @@ public final class UiKit {
         box.setBackground(round(p.card, dp(ctx, 18)));
         box.setPadding(dp(ctx, 20), dp(ctx, 18), dp(ctx, 20), dp(ctx, 14));
 
-        TextView t = text(ctx, title, 16, p.title, true);
+        TextView t = text(ctx, title, 17, p.title, true);
         box.addView(t);
 
         TextView m = text(ctx, message, 12, p.sub, false);

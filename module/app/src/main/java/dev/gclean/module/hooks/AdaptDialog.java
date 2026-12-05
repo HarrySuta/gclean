@@ -179,7 +179,7 @@ public final class AdaptDialog {
         TextView btn = new TextView(a);
         btn.setVisibility(View.GONE);
         btn.setText("重启宿主");
-        btn.setTextSize(14);
+        btn.setTextSize(13);
         btn.setTextColor(0xFFFFFFFF);
         btn.setGravity(Gravity.CENTER);
         btn.setPadding(dp(a, 20), dp(a, 10), dp(a, 20), dp(a, 10));

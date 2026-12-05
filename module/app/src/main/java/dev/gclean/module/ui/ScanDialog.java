@@ -65,7 +65,7 @@ public final class ScanDialog {
         LinearLayout head = new LinearLayout(a);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = UiKit.text(a, "扫描诊断", 19, p.title, true);
+        TextView title = UiKit.text(a, "扫描诊断", 17, p.title, true);
         title.setLayoutParams(new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         head.addView(title);

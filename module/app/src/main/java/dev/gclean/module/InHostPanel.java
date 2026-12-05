@@ -175,7 +175,7 @@ public final class InHostPanel {
 
         TextView title = new TextView(a);
         title.setText("净果设置");
-        title.setTextSize(21);
+        title.setTextSize(17);
         title.setTextColor(p.text);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setLayoutParams(new LinearLayout.LayoutParams(0,
@@ -198,30 +198,7 @@ public final class InHostPanel {
         sub.setPadding(dp(a, 20), 0, dp(a, 20), dp(a, 4));
         root.addView(sub);
 
-        // DOUX 式摘要：分母=实际注册的项（supported），不是固定 12
-        Map<String, String> confSum = HostConfig.readAll(a);
-        int totalSum = 0;
-        int onSum = 0;
-        for (UiSchema.Group g : UiSchema.GROUPS) {
-            totalSum += UiSchema.supportedCount(g, cap -> supported(a, cap));
-            for (UiSchema.Item it : g.items) {
-                if (!supported(a, it.cap)) {
-                    continue;
-                }
-                boolean isOn = "tabs".equals(g.id)
-                        ? !HookPrefs.hiddenTabs.contains(it.keys[0])
-                        : allOn(confSum, it.keys);
-                if (isOn) {
-                    onSum++;
-                }
-            }
-        }
-        TextView sumText = new TextView(a);
-        sumText.setText("共 " + totalSum + " 项 · 已开 " + onSum + " 项");
-        sumText.setTextSize(11);
-        sumText.setTextColor(p.textSecondary);
-        sumText.setPadding(dp(a, 20), 0, dp(a, 20), dp(a, 14));
-        root.addView(sumText);
+        // （摘要行「共 N 项·已开 M 项」已删：跨宿主语义混、用户判定为干扰项）
 
         ScrollView sv = new ScrollView(a);
         LinearLayout list = new LinearLayout(a);
@@ -311,7 +288,7 @@ public final class InHostPanel {
 
         TextView d = new TextView(a);
         d.setText(supported == 0 ? "当前版本不支持" : g.desc);
-        d.setTextSize(12);
+        d.setTextSize(11);
         d.setTextColor(supported == 0 ? p.warn : p.textSecondary);
         d.setPadding(0, dp(a, 4), 0, 0);
         texts.addView(d);
@@ -353,7 +330,7 @@ public final class InHostPanel {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView t = new TextView(a);
         t.setText(group.title);
-        t.setTextSize(19);
+        t.setTextSize(17);
         t.setTextColor(p.text);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         titleBox.addView(t);
