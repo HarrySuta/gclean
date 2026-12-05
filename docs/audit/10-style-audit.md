@@ -23,7 +23,7 @@
 |---|---|---|---|
 | `TextView` 工厂 ×2 | InHostPanel 版带自身 Palette | 保留（色板类型不同） | 保留 |
 | `dp()` ×6 | 各 2 行纯函数 | 保留（hook 侧不依赖 UI 包） | 保留 |
-| 硬编码色值（InHostPanel 2 / AdaptDialog 5 / KylinSettingsEntry 3 / SettingsEntryHook 3 / RecyclerViewEntryHook 2 / UiKit 4） | 浮层/入口卡片浅色硬编码，深色不跟手 | **待验证/待收敛**（属 hook 形态，本轮不动） | 待验证 |
+| 硬编码色值（InHostPanel 2 / AdaptDialog 5 / KylinSettingsEntry 3 / SettingsEntryHook 3 / RecyclerViewEntryHook 2 / UiKit 4） | 浮层/入口卡片浅色硬编码，深色不跟手 | 统一到 `UiKit.palette`（卡片/标题/副文/强调色），深浅色跟手 | **已修**（InHostPanel 关闭按钮白字 1 处保留=语义白字；UiKit 4 处=色板本体） |
 | `mStatusLines/mVersionLines` | 早期草稿残留、零引用 | **删除** | **已修** |
 
 ## 4. 其它

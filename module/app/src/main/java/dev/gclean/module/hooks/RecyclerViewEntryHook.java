@@ -234,7 +234,7 @@ public final class RecyclerViewEntryHook {
         TextView title = new TextView(ctx);
         title.setText("净果设置");
         title.setTextSize(15);
-        title.setTextColor(0xFF141414);
+        title.setTextColor(dev.gclean.module.ui.UiKit.palette(ctx).title);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setLayoutParams(new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -243,7 +243,7 @@ public final class RecyclerViewEntryHook {
         TextView arrow = new TextView(ctx);
         arrow.setText("›");
         arrow.setTextSize(18);
-        arrow.setTextColor(0xFF9A9AA0);
+        arrow.setTextColor(dev.gclean.module.ui.UiKit.palette(ctx).sub);
         row.addView(arrow);
 
         row.setOnClickListener(v -> {

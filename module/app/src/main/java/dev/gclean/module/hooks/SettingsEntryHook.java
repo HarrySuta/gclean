@@ -130,7 +130,7 @@ public final class SettingsEntryHook {
         row.setElevation(dp(ctx, 4));
 
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFFFFFFFF);
+        bg.setColor(dev.gclean.module.ui.UiKit.palette(ctx).card);
         bg.setCornerRadius(dp(ctx, 14));
         bg.setStroke(Math.max(1, dp(ctx, 1)), 0x14000000);
         row.setBackground(bg);
@@ -138,7 +138,7 @@ public final class SettingsEntryHook {
         TextView title = new TextView(ctx);
         title.setText("净果设置");
         title.setTextSize(15);
-        title.setTextColor(0xFF141414);
+        title.setTextColor(dev.gclean.module.ui.UiKit.palette(ctx).title);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setLayoutParams(new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -147,7 +147,7 @@ public final class SettingsEntryHook {
         TextView arrow = new TextView(ctx);
         arrow.setText("›");
         arrow.setTextSize(18);
-        arrow.setTextColor(0xFF9A9AA0);
+        arrow.setTextColor(dev.gclean.module.ui.UiKit.palette(ctx).sub);
         row.addView(arrow);
 
         // 点开直接在宿主内弹面板，不跳转到模块 App（抖X 那类模块的做法）

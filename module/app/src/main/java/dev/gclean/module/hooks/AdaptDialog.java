@@ -154,20 +154,21 @@ public final class AdaptDialog {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
-        box.setBackground(round(0xFFFFFFFF, dp(a, 16)));
+        dev.gclean.module.ui.UiKit.Palette up = dev.gclean.module.ui.UiKit.palette(a);
+        box.setBackground(round(up.card, dp(a, 16)));
         box.setPadding(dp(a, 22), dp(a, 20), dp(a, 22), dp(a, 18));
 
         TextView title = new TextView(a);
         title.setText("正在检测功能");
         title.setTextSize(17);
-        title.setTextColor(0xFF141414);
+        title.setTextColor(up.title);
         title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         box.addView(title);
 
         TextView body = new TextView(a);
         body.setText("正在扫描宿主的功能接口，请稍候。");
         body.setTextSize(12);
-        body.setTextColor(0xFF6B7076);
+        body.setTextColor(up.sub);
         body.setPadding(0, dp(a, 8), 0, dp(a, 12));
         box.addView(body);
 
@@ -182,7 +183,7 @@ public final class AdaptDialog {
         btn.setTextColor(0xFFFFFFFF);
         btn.setGravity(Gravity.CENTER);
         btn.setPadding(dp(a, 20), dp(a, 10), dp(a, 20), dp(a, 10));
-        btn.setBackground(round(0xFF1F8A4C, dp(a, 10)));
+        btn.setBackground(round(up.accent, dp(a, 10)));
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         blp.topMargin = dp(a, 14);
