@@ -101,6 +101,43 @@ public final class AdConfigRewriter {
         }
     }
 
+    /**
+     * 这个广告配置字段该看哪个开关。
+     *
+     * <p>字段名是宿主自己的（{@code feedAdEnable}、{@code shortVideoAdEnable}…），
+     * UI 的开关是按**广告出现的位置**分的。这里按字段名里的关键词归到对应类别，
+     * 归不到的算「未知广告位」——和面板里那个兜底开关语义一致。
+     *
+     * <p>比原来的 {@code isOn("ad." + name)} 正确：那串 key 不在 SWITCH_KEYS 里，
+     * {@code isOn} 会默认 true，等于配置层不受任何开关控制。
+     */
+    private static boolean enabledForField(String name) {
+        String l = name.toLowerCase();
+        if (l.contains("shortvideo") || l.contains("landscapeinsert")
+                || l.contains("multiseries")) {
+            return HookPrefs.isOn("ad.series");
+        }
+        if (l.contains("feed")) {
+            return HookPrefs.isOn("ad.feed");
+        }
+        if (l.contains("splash") || l.contains("brand")) {
+            return HookPrefs.isOn("ad.splash");
+        }
+        if (l.contains("comment")) {
+            return HookPrefs.isOn("ad.comment");
+        }
+        if (l.contains("audio")) {
+            return HookPrefs.isOn("ad.audio");
+        }
+        if (l.contains("reader") || l.contains("naturalflow")) {
+            return HookPrefs.isOn("ad.reader");
+        }
+        if (l.contains("content") || l.contains("creative")) {
+            return HookPrefs.isOn("ad.content");
+        }
+        return HookPrefs.isOn("ad.unknown");
+    }
+
     private int walk(Object root) {
         int hits = 0;
         IdentityHashMap<Object, Boolean> seen = new IdentityHashMap<>();
@@ -125,8 +162,12 @@ public final class AdConfigRewriter {
                 String name = field.getName();
                 try {
                     if (isTargetBoolean(name)) {
-                        // 细粒度：每个字段一个开关，key 为 ad.<字段名>
-                        if (HookPrefs.isOn("ad." + name) && flipBoolean(obj, field)) {
+                        // 开关按**广告类别**读（和 UI 的 8 个分类一一对应），不是按字段名。
+                        //
+                        // 原来写的是 isOn("ad." + name)，key 形如 ad.feedAdEnable——那不在
+                        // SWITCH_KEYS 里，isOn 对未知 key 默认 true，于是**配置层永远在改**，
+                        // 用户在面板里关掉「拦截短剧广告」对它完全无效。
+                        if (enabledForField(name) && flipBoolean(obj, field)) {
                             hits++;
                             logOnce(obj.getClass(), name);
                         }
