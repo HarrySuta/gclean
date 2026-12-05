@@ -482,7 +482,8 @@ public class SettingsActivity extends Activity {
         texts.setLayoutParams(new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         texts.addView(UiKit.text(this, "隐藏桌面图标", 13, mP.title, false));
-        TextView d = UiKit.text(this, "隐藏后仍可从 LSPosed / Vector 的模块列表进入",
+        TextView d = UiKit.text(this,
+                "隐藏后入口在宿主内：净果设置 → 打开净果管理（LSPosed 跳转按钮可能一并消失）",
                 10, mP.sub, false);
         d.setPadding(0, UiKit.dp(this, 3), 0, 0);
         texts.addView(d);
@@ -493,7 +494,8 @@ public class SettingsActivity extends Activity {
         sw.setChecked(hidden);
         sw.setOnCheckedChangeListener((button, checked) -> {
             if (setLauncherVisible(!checked)) {
-                toast(checked ? "已隐藏桌面图标" : "已恢复桌面图标");
+                toast(checked ? "已隐藏桌面图标（入口：宿主内净果设置→打开净果管理）"
+                        : "已恢复桌面图标");
             } else {
                 button.setChecked(!checked);
                 toast("切换失败");

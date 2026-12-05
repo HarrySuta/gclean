@@ -219,6 +219,35 @@ public final class InHostPanel {
             }));
         }
 
+        // 一级底部：「打开净果管理」——模块 App 的恢复入口。
+        // 隐藏桌面图标后 launcher 无入口、LSPosed 跳转按钮也可能消失（launch intent 为 null），
+        // 宿主内这条显式 intent 是唯一稳定入口（SettingsActivity 保持 exported）。
+        TextView openMgr = new TextView(a);
+        openMgr.setText("打开净果管理");
+        openMgr.setTextSize(13);
+        openMgr.setTextColor(0xFFFFFFFF);
+        openMgr.setGravity(Gravity.CENTER);
+        openMgr.setPadding(dp(a, 18), dp(a, 11), dp(a, 18), dp(a, 11));
+        openMgr.setBackground(round(p.accent, dp(a, 12)));
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mlp.topMargin = dp(a, 4);
+        openMgr.setLayoutParams(mlp);
+        openMgr.setOnClickListener(v -> {
+            try {
+                android.content.Intent it = new android.content.Intent();
+                it.setClassName("io.github.ilhmtfmlt2.gclean",
+                        "dev.gclean.module.ui.SettingsActivity");
+                it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                a.startActivity(it);
+            } catch (Throwable t) {
+                GcleanLog.w("打开净果管理失败: " + t);
+                android.widget.Toast.makeText(a, "打开失败：模块 App 未安装？",
+                        android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+        list.addView(openMgr);
+
         // 一级底部：「关闭应用」按钮——让设置/hook 立即重载（DOUX「重启抖音」同款），
         // 一键直点，不绕二级页。确认面板与模块 App 同风格。
         TextView closeBtn = new TextView(a);
