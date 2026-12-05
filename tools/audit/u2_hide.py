@@ -22,6 +22,8 @@ def resolve():
 
 
 d = u2.connect("e411b8e5")
+d.app_start(PKG, wait=True)
+d.sleep(2)
 sw = d(className="android.widget.Switch")
 print("switch exists:", sw.exists)
 print("resolve BEFORE:", resolve())

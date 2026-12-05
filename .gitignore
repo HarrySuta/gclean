@@ -44,3 +44,15 @@ tmp_*.xml
 
 # 审计证据不受日志忽略规则影响
 !docs/audit/evidence/*.log
+
+# 反编译/分析产物（不入库）
+outils_doux/
+doute_src/
+doute_one/
+tmp_doux/
+doute_jadx.*
+outils.out
+outils.err
+build_err.txt
+*build_err.txt
+tmp_service.jar
