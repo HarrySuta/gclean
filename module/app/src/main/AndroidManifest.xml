@@ -22,18 +22,7 @@
             android:exported="true"
             android:theme="@style/Theme.Gclean" />
 
-        <!--
-            配置读写通道：注入进程（红果里）的 remote file 是只读的，
-            所以在宿主内弹出的设置面板要靠这个 provider 写模块 App 的配置。
-            exported 必须为 true 才能被宿主进程调用。
-        -->
-        <provider
-            android:name=".ConfigProvider"
-            android:authorities="io.github.ilhmtfmlt2.gclean.config"
-            android:exported="true"
-            android:grantUriPermissions="true" />
-
-        <!-- 状态快照接收：注入侧显式广播推送（provider 被 Android 11+ 包可见性挡住） -->
+        <!-- 状态快照接收：注入侧显式广播推送（provider 通道已被 Android 11+ 包可见性拦死，已删） -->
         <receiver
             android:name=".StatusReceiver"
             android:exported="true">

@@ -377,38 +377,15 @@ public class GcleanModule extends XposedModule {
             // 通道 1：ContentProviderClient.call（DOUX 同款姿势）。
             // 用 acquireUnstableContentProviderClient 而不是 ContentResolver.call——
             // 后者在 Android 11+ 包可见性下会报 Unknown authority，前者实测可通过。
-            boolean viaProvider = false;
-            try {
-                android.content.ContentProviderClient cp = ctx.getContentResolver()
-                        .acquireUnstableContentProviderClient(
-                                android.net.Uri.parse("content://" + ConfigProvider.AUTHORITY));
-                if (cp != null) {
-                    try {
-                        android.os.Bundle b2 = new android.os.Bundle();
-                        b2.putString("pkg", pkg);
-                        b2.putString("blob", blob);
-                        cp.call(ConfigProvider.M_PUSH_STATUS, null, b2);
-                        viaProvider = true;
-                    } finally {
-                        cp.close();
-                    }
-                }
-            } catch (Throwable t) {
-                GcleanLog.d("状态上报: provider 通道不可用("
-                        + t.getClass().getSimpleName() + ")，回落广播");
-            }
-
-            // 通道 2（兜底）：显式广播。注意模块 App 处于 stopped（刚安装未打开）时不收，
-            // 用户打开过一次模块 App 后即恢复。
-            if (!viaProvider) {
-                android.content.Intent it = new android.content.Intent(StatusReceiver.ACTION);
-                it.setClassName(Constants.MODULE_PKG, StatusReceiver.class.getName());
-                it.putExtra(StatusReceiver.EXTRA_PKG, pkg);
-                it.putExtra(StatusReceiver.EXTRA_BLOB, blob);
-                it.putExtra(StatusReceiver.EXTRA_TOKEN, StatusReceiver.TOKEN);
-                ctx.sendBroadcast(it);
-                GcleanLog.d("状态上报: 已发送广播 " + pkg);
-            }
+            // 通道 = 显式广播（provider 通道被 Android 11+ 包可见性拦死，已删 D3）。
+            // 注意：模块 App 处于 stopped（刚安装未打开）时不收，打开过一次即恢复。
+            android.content.Intent it = new android.content.Intent(StatusReceiver.ACTION);
+            it.setClassName(Constants.MODULE_PKG, StatusReceiver.class.getName());
+            it.putExtra(StatusReceiver.EXTRA_PKG, pkg);
+            it.putExtra(StatusReceiver.EXTRA_BLOB, blob);
+            it.putExtra(StatusReceiver.EXTRA_TOKEN, StatusReceiver.TOKEN);
+            ctx.sendBroadcast(it);
+            GcleanLog.d("状态上报: 已发送广播 " + pkg);
 
             // 命令组（模块 App 经框架写、注入侧只读）：清适配缓存
             try {

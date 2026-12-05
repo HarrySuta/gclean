@@ -170,8 +170,9 @@ public final class HookPrefs {
     /**
      * 读一次配置。
      *
-     * <p>优先走模块 App 的 {@link ConfigProvider}——它是唯一真源，宿主内弹出的面板
-     * 也是往那里写的；读不到（模块未安装/provider 不可用）才回落到 remote file。
+     * <p>真源是宿主 {@code shared_prefs/gclean_conf.xml}（{@link HostConfig}，面板直接写）；
+     * 首装为空时回落 remote file 做一次迁移。旧的 ConfigProvider 跨进程读取已删（审计 D3）：
+     * Android 11+ 包可见性下 provider 通道不可达，留着只是攻击面。
      */
     public static void readNow() {
         Context ctx = sHostCtx != null ? sHostCtx : currentContext();
@@ -228,43 +229,6 @@ public final class HookPrefs {
     public static Context hostContext() {
         return sHostCtx != null ? sHostCtx : currentContext();
     }
-
-    /** 通过 ContentProvider 读模块 App 的配置；取不到返回 null。 */
-    private static Map<String, String> readFromProvider() {
-        Context ctx = currentContext();
-        if (ctx == null) {
-            if (!sProviderFailLogged) {
-                sProviderFailLogged = true;
-                GcleanLog.w("provider: 拿不到 Context，回落 remote file");
-            }
-            return null;
-        }
-        try {
-            Bundle b = ctx.getContentResolver()
-                    .call(ConfigProvider.URI, ConfigProvider.M_GET_ALL, null, null);
-            if (b == null || b.isEmpty()) {
-                if (!sProviderFailLogged) {
-                    sProviderFailLogged = true;
-                    GcleanLog.w("provider: 返回空，回落 remote file");
-                }
-                return null;
-            }
-            Map<String, String> map = new LinkedHashMap<>();
-            for (String key : b.keySet()) {
-                map.put(key, b.getString(key, ""));
-            }
-            sEverRead = true;
-            return map;
-        } catch (Throwable t) {
-            if (!sProviderFailLogged) {
-                sProviderFailLogged = true;
-                GcleanLog.w("provider: 调用失败 " + t);
-            }
-            return null;
-        }
-    }
-
-    private static volatile boolean sProviderFailLogged;
 
     /** 回落到 remote file（只读，注入进程唯一的本地来源）。 */
     private static Map<String, String> readFromRemoteFile() {
