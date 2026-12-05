@@ -34,24 +34,22 @@ public final class ExtraAdHook {
     public static int install(XposedInterface xposed, ClassLoader cl) {
         int n = 0;
 
-        // 短剧 banner：宿主侧「要不要请求 banner」的总开关
-        if (HookPrefs.isOn("ad.series")) {
-            n += HookUtil.hookFalse(xposed, cl, CLS_SERIES_BANNER, "enableBanner",
-                    "gclean.seriesBanner.enable");
-            n += HookUtil.hookFalse(xposed, cl, CLS_SERIES_BANNER, "enableSdkSettings",
-                    "gclean.seriesBanner.sdk");
-            // 红果专属的 banner 服务；番茄系没有这个类，找不到属于正常
-            n += HookUtil.hookFalse(xposed, cl, CLS_HONGGUO_BANNER, "enableShortSeriesAdJoinRevert",
-                    "gclean.seriesBanner.joinRevert");
-        }
+        // 全部用 hookFalseIf：**每次调用都读开关**。
+        // 原来写成「安装时 if 判断一次」，导致用户在面板里关掉开关后
+        // 已经装上的 hook 仍在拦截（if 只在启动时跑过一次），表现为「关了没用」。
+        n += HookUtil.hookFalseIf(xposed, cl, CLS_SERIES_BANNER, "enableBanner",
+                "gclean.seriesBanner.enable", "ad.series");
+        n += HookUtil.hookFalseIf(xposed, cl, CLS_SERIES_BANNER, "enableSdkSettings",
+                "gclean.seriesBanner.sdk", "ad.series");
+        // 红果专属的 banner 服务；漫剧/番茄系没有这个类，找不到属于正常
+        n += HookUtil.hookFalseIf(xposed, cl, CLS_HONGGUO_BANNER, "enableShortSeriesAdJoinRevert",
+                "gclean.seriesBanner.joinRevert", "ad.series");
 
         // 听书：信息流 / 贴片
-        if (HookPrefs.isOn("ad.audio")) {
-            n += HookUtil.hookFalse(xposed, cl, CLS_NS_AD, "enableRequestAudioInfoFlowAd",
-                    "gclean.audio.infoFlow");
-            n += HookUtil.hookFalse(xposed, cl, CLS_NS_AD, "enableRequestAudioPatchAd",
-                    "gclean.audio.patch");
-        }
+        n += HookUtil.hookFalseIf(xposed, cl, CLS_NS_AD, "enableRequestAudioInfoFlowAd",
+                "gclean.audio.infoFlow", "ad.audio");
+        n += HookUtil.hookFalseIf(xposed, cl, CLS_NS_AD, "enableRequestAudioPatchAd",
+                "gclean.audio.patch", "ad.audio");
 
         if (n > 0) {
             GcleanLog.i("补充广告闸门: 安装 " + n + " 条 hook");

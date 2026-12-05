@@ -35,6 +35,20 @@ public final class FloatCleanHook {
     private static final String CLS_PENDANT_TIPS = "com.bytedance.ug.sdk.novel.pendant.PendantFloatTipsServiceImpl";
     /** 首页悬浮窗（继续看旧实现）。 */
     private static final String CLS_MAIN_FLOAT = "com.dragon.read.pages.main.z";
+    /**
+     * 首页悬浮窗类候选。红果短剧是 {@code z}；漫剧同包下没有单字母类，
+     * 真实名未确认，逐个试——{@code h(Activity)} 找不到就跳过，无害。
+     */
+    private static final String[] MAIN_FLOAT_CANDIDATES = {
+            "com.dragon.read.pages.main.z",
+            "com.dragon.read.pages.main.g6",
+            "com.dragon.read.pages.main.Q6",
+            "com.dragon.read.pages.main.G9",
+            "com.dragon.read.pages.main.GQ",
+            "com.dragon.read.pages.main.QG",
+            "com.dragon.read.pages.main.q9",
+            "com.dragon.read.pages.main.qq",
+    };
     /** KMP 继续看悬浮球。 */
     private static final String CLS_CONTINUE_BALL = "com.dragon.read.kmp.bookmall.floatview.FloatViewShowManager";
     /**
@@ -70,8 +84,19 @@ public final class FloatCleanHook {
                 "金币挂件", "purify.pendant"));
         installed += record("purify.continueBall", hookMountMethod(xposed, cl, CLS_CONTINUE_BALL,
                 new Class<?>[]{Context.class}, "继续看悬浮球", "purify.continueBall"));
-        installed += record("purify.mainFloat", hookNamedMethod(xposed, cl, CLS_MAIN_FLOAT, "h",
-                new Class<?>[]{Activity.class}, "首页悬浮窗", "purify.mainFloat"));
+        // 首页悬浮窗：红果短剧在 pages.main.z。漫剧同包下全是 2~4 字符的混淆名，
+        // 没有单字母类，真实类名未确认——把最可能的几个候选都试一遍，
+        // hookNamedMethod 对不存在的类返回 0，找到就装、找不到无害。
+        int mainFloat = 0;
+        for (String candidate : MAIN_FLOAT_CANDIDATES) {
+            mainFloat = hookNamedMethod(xposed, cl, candidate, "h",
+                    new Class<?>[]{Activity.class}, "首页悬浮窗", "purify.mainFloat");
+            if (mainFloat > 0) {
+                GcleanLog.i("净化: 首页悬浮窗命中 " + candidate);
+                break;
+            }
+        }
+        installed += record("purify.mainFloat", mainFloat);
         installed += record("purify.pendantTips", hookNamedMethod(xposed, cl, CLS_PENDANT_TIPS, "tryShowFloatTips",
                 null, "一键领红包", "purify.pendantTips"));
 

@@ -109,4 +109,38 @@ final class HookUtil {
                          String methodName, String id) {
         return hookReturnFalse(xposed, methodOf(load(cl, className), methodName), id);
     }
+
+    /**
+     * 让方法返回 false，但**每次都读开关**——面板关掉后立即放行。
+     *
+     * <p>不要用「安装时判断一次开关」的写法：那样 hook 装上就永久拦截，
+     * 用户关掉开关也没用（if 判断发生在安装期，之后永远走拦截分支）。
+     */
+    static int hookFalseIf(XposedInterface xposed, ClassLoader cl, String className,
+                           String methodName, String id, String prefsKey) {
+        Method m = methodOf(load(cl, className), methodName);
+        if (m == null) {
+            return 0;
+        }
+        if (m.getReturnType() != boolean.class && m.getReturnType() != Boolean.class) {
+            GcleanLog.d("跳过（返回类型不是 boolean）: " + id);
+            return 0;
+        }
+        try {
+            xposed.deoptimize(m);
+        } catch (Throwable ignored) {
+            // 退化
+        }
+        try {
+            xposed.hook(m)
+                    .setId(id)
+                    .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                    .intercept(chain -> dev.gclean.module.HookPrefs.isOn(prefsKey)
+                            ? Boolean.FALSE : chain.proceed());
+            return 1;
+        } catch (Throwable t) {
+            GcleanLog.d("hook 失败(跳过): " + id + " " + t);
+            return 0;
+        }
+    }
 }

@@ -36,6 +36,29 @@ public final class PlaySpeedHook {
     private static final float ORIGINAL = 1.0f;
 
     private static volatile boolean sLogged;
+    private static volatile boolean sApplied;
+    private static volatile int N;
+
+    /** 从调用栈里挑出最近的非系统帧，用于确认「谁在设倍速」。 */
+    private static String caller() {
+        try {
+            for (StackTraceElement e : Thread.currentThread().getStackTrace()) {
+                String cn = e.getClassName();
+                if (cn.startsWith("java.")
+                        || cn.startsWith("android.")
+                        || cn.startsWith("de.robv")
+                        || cn.startsWith("io.github.libxposed")
+                        || cn.startsWith("dev.gclean")
+                        || cn.startsWith("com.ss.ttm.player.PlaybackParams")) {
+                    continue;
+                }
+                return cn + "." + e.getMethodName() + ":" + e.getLineNumber();
+            }
+        } catch (Throwable ignored) {
+            // 诊断失败无所谓
+        }
+        return "?";
+    }
 
     private PlaySpeedHook() {
     }
@@ -78,12 +101,75 @@ public final class PlaySpeedHook {
                             sLogged = true;
                             GcleanLog.i("播放调优: 倍速 " + v + " -> " + TARGET);
                         }
+                        // 诊断：每次调用都记来源，确认主播放器是否走这条路
+                        N++;
+                        if (N <= 8) {
+                            GcleanLog.i("播放调优: setSpeed(" + v + ") #" + N
+                                    + " from " + caller());
+                        }
                         return chain.proceed(new Object[]{TARGET});
                     });
             GcleanLog.i("播放调优: 倍速 hook 已装（PlaybackParams.setSpeed）");
-            return 1;
+            // 第二层：把参数**应用给引擎**的那一刻再改一次。
+            //
+            // 实测宿主 create PlaybackParams → setSpeed(1.0) → setPlaybackParams(...)
+            // 这条链上 setSpeed 只调了 1 次（我们改成了 1.5），但实际播放仍是 1.0——
+            // 说明真正生效的是 setPlaybackParams 传进引擎的那个对象（可能是另一个实例）。
+            // 所以在应用入口再反射改一次，保证送到引擎的一定是目标值。
+            int n = 1;
+            n += hookApplyParams(xposed, cl, "com.ss.ttvideoengine.TTVideoEngineImpl");
+            n += hookApplyParams(xposed, cl, "com.ss.ttvideoengine.TTVideoEngine");
+            GcleanLog.i("播放调优: 倍速 arm " + n + " 处（setSpeed + setPlaybackParams）");
+            return n;
         } catch (Throwable t) {
             GcleanLog.d("播放调优: 倍速 hook 失败 " + t);
+            return 0;
+        }
+    }
+
+    /**
+     * 在 {@code setPlaybackParams(PlaybackParams)} 应用前，把参数里的倍速改掉。
+     *
+     * <p>宿主可能自己 new 一个参数对象、setSpeed 之后传进来；也可能复用缓存对象。
+     * 在「应用」这一层改，不管上游怎么造对象都能兜住。
+     */
+    private static int hookApplyParams(XposedInterface xposed, ClassLoader cl, String className) {
+        Class<?> cls = HookUtil.load(cl, className);
+        if (cls == null) {
+            return 0;
+        }
+        Method m = HookUtil.methodOf(cls, "setPlaybackParams",
+                "com.ss.ttm.player.PlaybackParams");
+        if (m == null) {
+            return 0;
+        }
+        try {
+            xposed.deoptimize(m);
+        } catch (Throwable ignored) {
+        }
+        try {
+            xposed.hook(m)
+                    .setId("playtuning.applyParams." + className.substring(className.lastIndexOf('.') + 1))
+                    .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                    .intercept(chain -> {
+                        Object p = chain.getArg(0);
+                        if (HookPrefs.isOn("play.speed") && p != null) {
+                            try {
+                                Method ss = p.getClass().getMethod("setSpeed", float.class);
+                                ss.invoke(p, TARGET);
+                                if (!sApplied) {
+                                    sApplied = true;
+                                    GcleanLog.i("播放调优: 应用参数时设为 " + TARGET + "（" + className + "）");
+                                }
+                            } catch (Throwable ignored) {
+                                // 反射失败就原样应用
+                            }
+                        }
+                        return chain.proceed();
+                    });
+            return 1;
+        } catch (Throwable t) {
+            GcleanLog.d("播放调优: " + className + " setPlaybackParams hook 失败 " + t);
             return 0;
         }
     }
