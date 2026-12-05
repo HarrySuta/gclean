@@ -9,7 +9,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import uiautomator2 as u2
 
 d = u2.connect("e411b8e5")
-PKG = "io.github.ilhmtfmlt2.gclean"
+PKG = "io.github.harrysuta.gclean"
 
 
 def open_app():

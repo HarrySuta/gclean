@@ -26,8 +26,8 @@ def custom_confirm(kind):
 
 
 print("== 模块 App")
-adb("shell", "am", "force-stop", "io.github.ilhmtfmlt2.gclean")
-adb("shell", "monkey", "-p", "io.github.ilhmtfmlt2.gclean", "-c", "android.intent.category.LAUNCHER", "1")
+adb("shell", "am", "force-stop", "io.github.harrysuta.gclean")
+adb("shell", "monkey", "-p", "io.github.harrysuta.gclean", "-c", "android.intent.category.LAUNCHER", "1")
 d.sleep(3)
 print("  无「诊断」卡(整词):", not d(text="诊断").exists)
 print("  有「总判断」:", d(text="总判断").exists)

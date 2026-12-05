@@ -9,7 +9,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import uiautomator2 as u2
 
 d = u2.connect("e411b8e5")
-PKG = "io.github.ilhmtfmlt2.gclean"
+PKG = "io.github.harrysuta.gclean"
 ITEMS = ["清除适配缓存", "本地适配缓存", "适配日志", "运行日志",
          "LSPosed日志", "详细调试日志", "复制环境摘要"]
 

@@ -12,7 +12,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import uiautomator2 as u2
 
 d = u2.connect("e411b8e5")
-MODULE = "io.github.ilhmtfmlt2.gclean"
+MODULE = "io.github.harrysuta.gclean"
 results = []
 
 

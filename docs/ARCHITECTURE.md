@@ -6,7 +6,7 @@
 ## 运行拓扑
 
 ```
-模块 App（io.github.ilhmtfmlt2.gclean）        宿主进程（com.phoenix.read / com.kylin.read）
+模块 App（io.github.harrysuta.gclean）        宿主进程（com.phoenix.read / com.kylin.read）
 ┌─────────────────────────────┐            ┌──────────────────────────────────┐
 │ ui/SettingsActivity          │  广播       │ GcleanModule (XposedModule)       │
 │   双状态行/管理/指路/关于     │◄───────────│   onPackageReady → 各 hook install │

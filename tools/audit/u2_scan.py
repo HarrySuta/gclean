@@ -7,7 +7,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import uiautomator2 as u2
 
 d = u2.connect("e411b8e5")
-d.app_start("io.github.ilhmtfmlt2.gclean", wait=True)
+d.app_start("io.github.harrysuta.gclean", wait=True)
 d.sleep(2.5)
 row = d(textContains="已连接")
 if row.exists:

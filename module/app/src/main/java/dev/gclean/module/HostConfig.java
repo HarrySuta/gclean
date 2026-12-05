@@ -12,7 +12,7 @@ import java.util.Map;
  * <h3>为什么不用 ContentProvider</h3>
  * 模块 App 的 provider 在红果进程里根本找不到：
  * <pre>
- * E ActivityThread: Failed to find provider info for io.github.ilhmtfmlt2.gclean.config
+ * E ActivityThread: Failed to find provider info for io.github.harrysuta.gclean.config
  * </pre>
  * 这是 Android 11+ 的包可见性限制——宿主没声明要查我们的包，PackageManager 就解析不到。
  * 而宿主的 manifest 我们改不了。

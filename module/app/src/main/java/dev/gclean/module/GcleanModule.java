@@ -30,7 +30,7 @@ import io.github.libxposed.api.XposedModuleInterface;
  * <p>只改本地广告配置的判定结果，不伪造会员、不请求服务端、不联网，
  * 也不碰用户主动点击的激励视频与金币入口。
  *
- * @author HarrySuta (GitHub: <a href="https://github.com/HarrySuta">ilhmtfmlt2</a>)
+ * @author HarrySuta (GitHub: <a href="https://github.com/HarrySuta">HarrySuta</a>)
  * @version 1.0.0
  */
 public class GcleanModule extends XposedModule {

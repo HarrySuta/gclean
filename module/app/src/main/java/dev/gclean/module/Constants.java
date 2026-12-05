@@ -36,7 +36,7 @@ public final class Constants {
      * <p>注入进程用它拉起模块的设置页（长按底栏「首页」）。改 applicationId 时要同步
      * {@code module/app/build.gradle.kts} 里的值。
      */
-    public static final String MODULE_PKG = "io.github.ilhmtfmlt2.gclean";
+    public static final String MODULE_PKG = "io.github.harrysuta.gclean";
     public static final String SETTINGS_CLASS = "dev.gclean.module.ui.SettingsActivity";
 
     /** 红果免费短剧 */
