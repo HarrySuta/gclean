@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="shared.ad.enableMultiSeriesFlowAd">0</string>
+    <string name="shared.purify.mainFloat">1</string>
+    <string name="shared.purify">1</string>
+    <string name="shared.ad.audio">0</string>
+    <string name="shared.ad.feed">0</string>
+    <string name="shared.ad.shortVideoAdEnable">0</string>
+    <string name="shared.purify.growth.cash">1</string>
+    <string name="shared.hide_icon">0</string>
+    <string name="shared.pause">1</string>
+    <string name="shared.tabs_hidden">剧场,商城,福利,书架</string>
+    <string name="shared.ad.splash">0</string>
+    <string name="﻿separate">1</string>
+    <string name="shared.ad.reader">0</string>
+    <string name="com.kylin.read.pause">0</string>
+    <string name="shared.ad.unknown">0</string>
+    <string name="shared.purify.pendantTips">1</string>
+    <string name="shared.ad.landscape_short_series_pause_ad">1</string>
+    <string name="shared.midroll">1</string>
+    <string name="shared.ad.landscapeInsertAdEnable">0</string>
+    <string name="shared.ad.landscape_short_series_ad">1</string>
+    <string name="shared.ad.comment">0</string>
+    <string name="shared.ad.net">0</string>
+    <string name="shared.ad.short_series_ad">1</string>
+    <string name="shared.refresh">1</string>
+    <string name="shared.ad.series_pause_ad">1</string>
+    <string name="shared.ad.content">0</string>
+    <string name="shared.ad.series">0</string>
+    <string name="shared.purify.continueBall">1</string>
+    <string name="shared.purify.pendant">1</string>
+    <string name="shared.purify.growth.m">1</string>
+    <string name="com.phoenix.read.midroll">0</string>
+</map>
