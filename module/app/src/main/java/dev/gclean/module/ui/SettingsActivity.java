@@ -334,22 +334,159 @@ public class SettingsActivity extends Activity {
 
     private void buildManageCard(LinearLayout root) {
         LinearLayout box = card("管理");
-        box.addView(manageRow("清除适配缓存", v -> new android.app.AlertDialog.Builder(this)
-                .setTitle("清除适配缓存")
-                .setMessage("清除当前宿主的扫描缓存，宿主下次启动时重新扫描。"
-                        + "功能设置与运行故障记录不受影响；清除后需要重启宿主，模块才会重新校验。")
-                .setPositiveButton("清除", (d, w) -> {
-                    boolean ok = StatusStore.requestClearCache(this);
-                    toast("缓存已清除，请重启宿主重新校验");
-                    if (!ok) {
-                        toast("框架未连接，重启宿主后重试");
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .show()));
-        box.addView(UiKit.divider(this, mP.line));
-        box.addView(manageRow("适配日志", v -> copyDiagnostics()));
+        // DOUX 结构：管理项集中在「兼容性检查」二级页（page.diagnostics 七项）
+        box.addView(manageRow("兼容性检查", v -> showDiagnosticsPage()));
         root.addView(box);
+    }
+
+    // ───────────────────────── 兼容性检查（DOUX page.diagnostics 七项） ─────────────────────────
+
+    private boolean mDiagPage;
+
+    @Override
+    public void onBackPressed() {
+        if (mDiagPage) {
+            mDiagPage = false;
+            setContentView(build());
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    private void showDiagnosticsPage() {
+        mDiagPage = true;
+        setContentView(buildDiagPage());
+    }
+
+    private ScrollView buildDiagPage() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(mP.bg);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(UiKit.dp(this, 18), UiKit.dp(this, 20), UiKit.dp(this, 18), UiKit.dp(this, 28));
+        scroll.addView(root);
+
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        TextView back = UiKit.text(this, "←", 20, mP.title, false);
+        back.setPadding(0, UiKit.dp(this, 4), UiKit.dp(this, 10), UiKit.dp(this, 4));
+        back.setOnClickListener(v -> {
+            mDiagPage = false;
+            setContentView(build());
+        });
+        bar.addView(back);
+        bar.addView(UiKit.text(this, "兼容性检查", 19, mP.title, true));
+        root.addView(bar);
+
+        TextView desc = UiKit.text(this, "适配缓存、日志与排障摘要（本地生成，不上传）",
+                11, mP.sub, false);
+        desc.setPadding(0, UiKit.dp(this, 4), 0, UiKit.dp(this, 12));
+        root.addView(desc);
+
+        LinearLayout box = card(null);
+        box.addView(diagRow("清除适配缓存", "重新前台扫描后须重启宿主", v ->
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("清除适配缓存")
+                        .setMessage("清除当前宿主的扫描缓存，宿主下次启动时重新扫描。"
+                                + "功能设置与运行故障记录不受影响；清除后需要重启宿主，模块才会重新校验。")
+                        .setPositiveButton("清除", (d, w) -> {
+                            boolean ok = StatusStore.requestClearCache(this);
+                            toast("缓存已清除，请重启宿主后重新校验");
+                            if (!ok) {
+                                toast("框架未连接，重启宿主后重试");
+                            }
+                        })
+                        .setNegativeButton("取消", null)
+                        .show()));
+        box.addView(UiKit.divider(this, mP.line));
+        box.addView(diagRow("本地适配缓存", "宿主私有目录 gclean_dex*.cache，按版本命名", v ->
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("本地适配缓存")
+                        .setMessage("缓存位于宿主私有目录（gclean_dex*.cache），"
+                                + "按宿主 versionName/versionCode 命名；宿主升级后自动失效。")
+                        .setPositiveButton("知道了", null)
+                        .show()));
+        box.addView(UiKit.divider(this, mP.line));
+        box.addView(diagRow("适配日志", "复制诊断摘要（含每项适配结果）", v -> {
+            copyDiagnostics();
+            toast("适配日志已复制");
+        }));
+        box.addView(UiKit.divider(this, mP.line));
+        box.addView(diagRow("运行日志", "宿主 files/gclean.log（root 可读）", v -> {
+            copyText("运行日志位置：/data/data/<宿主>/files/gclean.log\n"
+                    + "（MIUI 吞 logcat，模块日志写文件；需 root 或文件管理器查看）");
+            toast("运行日志路径已复制");
+        }));
+        box.addView(UiKit.divider(this, mP.line));
+        box.addView(diagRow("LSPosed日志", "管理器里的模块日志（tag=Gclean）", v -> {
+            copyText("LSPosed/Vector → 日志 → 搜索 tag=Gclean");
+            toast("LSPosed 日志路径已复制");
+        }));
+        box.addView(UiKit.divider(this, mP.line));
+        box.addView(diagToggle("详细调试日志",
+                StatusStore.verboseEnabled(this) ? "开" : "关",
+                (button, checked) -> {
+                    boolean ok = StatusStore.setVerbose(this, checked);
+                    toast(ok ? (checked ? "详细日志已开，重启宿主生效" : "详细日志已关，重启宿主生效")
+                            : "框架未连接");
+                    return ok;
+                }));
+        box.addView(UiKit.divider(this, mP.line));
+        box.addView(diagRow("复制环境摘要", "版本 / 框架 / 设备 / 适配结果", v -> copyDiagnostics()));
+        root.addView(box);
+        return scroll;
+    }
+
+    private View diagRow(String title, String desc, View.OnClickListener onClick) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(0, UiKit.dp(this, 9), 0, UiKit.dp(this, 9));
+        row.setOnClickListener(onClick);
+        row.addView(UiKit.text(this, title, 13, mP.title, false));
+        TextView d = UiKit.text(this, desc, 10, mP.sub, false);
+        d.setPadding(0, UiKit.dp(this, 3), 0, 0);
+        row.addView(d);
+        return row;
+    }
+
+    /** 带开关的行（详细调试日志）。 */
+    private View diagToggle(String title, String state,
+                            java.util.function.BiFunction<CompoundButton, Boolean, Boolean> apply) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, UiKit.dp(this, 9), 0, UiKit.dp(this, 9));
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        texts.addView(UiKit.text(this, title, 13, mP.title, false));
+        TextView d = UiKit.text(this, "记录扫描候选与 hook 轨迹（当前" + state + "）", 10, mP.sub, false);
+        d.setPadding(0, UiKit.dp(this, 3), 0, 0);
+        texts.addView(d);
+        row.addView(texts);
+
+        Switch sw = new Switch(this);
+        sw.setChecked("开".equals(state));
+        sw.setOnCheckedChangeListener((button, checked) -> {
+            if (!apply.apply(button, checked)) {
+                button.setChecked(!checked);
+            }
+        });
+        row.addView(sw);
+        return row;
+    }
+
+    private void copyText(String text) {
+        try {
+            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("gclean", text));
+            }
+        } catch (Throwable ignored) {
+            // 剪贴板不可用
+        }
     }
 
     private View manageRow(String label, View.OnClickListener onClick) {

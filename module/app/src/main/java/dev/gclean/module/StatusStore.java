@@ -136,6 +136,34 @@ public final class StatusStore {
         }
     }
 
+    /** 详细调试日志当前状态（默认开）。 */
+    public static boolean verboseEnabled(Context c) {
+        try {
+            io.github.libxposed.service.XposedService svc = dev.gclean.module.ui.SettingsStore.service();
+            if (svc == null) {
+                return true;
+            }
+            android.content.SharedPreferences rp = svc.getRemotePreferences(REMOTE_COMMANDS);
+            return rp == null || !"0".equals(rp.getString("verbose", "1"));
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    /** 写详细调试日志开关（注入侧下次启动读取）。 */
+    public static boolean setVerbose(Context c, boolean on) {
+        try {
+            io.github.libxposed.service.XposedService svc = dev.gclean.module.ui.SettingsStore.service();
+            if (svc == null) {
+                return false;
+            }
+            android.content.SharedPreferences rp = svc.getRemotePreferences(REMOTE_COMMANDS);
+            return rp != null && rp.edit().putString("verbose", on ? "1" : "0").commit();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** 写一条命令给注入侧（下次宿主启动时执行）。 */
     public static boolean requestClearCache(Context c) {
         try {

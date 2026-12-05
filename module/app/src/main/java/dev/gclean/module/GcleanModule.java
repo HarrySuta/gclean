@@ -401,6 +401,10 @@ public class GcleanModule extends XposedModule {
                     dev.gclean.module.hooks.AdaptDialog.requestRescan(ctx);
                     GcleanLog.i("状态上报: 已按请求清除宿主适配缓存");
                 }
+                if (cmdPrefs != null) {
+                    // 「详细调试日志」开关（模块 App 写，默认开）
+                    GcleanLog.setVerbose(!"0".equals(cmdPrefs.getString("verbose", "1")));
+                }
             } catch (Throwable ignored) {
                 // 命令读取失败不影响状态上报
             }

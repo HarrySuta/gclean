@@ -14,9 +14,9 @@ new d1("page.diagnostics", "system", "diagnostics", "兼容性检查", null,
                  "LSPosed日志","详细调试日志","复制环境摘要"}), ...)
 ```
 
-→ 含 7 个条目的一页。对照 Gclean：主页「管理」放两行（清除适配缓存/适配日志）
-属于合并简化；若要完全对齐，应改成「兼容性检查」二级页（含运行日志/LSPosed日志等）。
-**待决策**。
+→ 含 7 个条目的一页。**已按 DOUX 照搬**：Gclean 「管理 → 兼容性检查」二级页
+（7 项：清除适配缓存 / 本地适配缓存 / 适配日志 / 运行日志 / LSPosed日志 /
+详细调试日志 / 复制环境摘要），元素级断言 `u2_diag_page.py` PASS。
 
 ## 2. 宿主内首次检测（已搬）
 
@@ -35,7 +35,7 @@ Gclean：`hooks/AdaptDialog.java` 同流程，文案改宿主名；真机 e62/e6
 | 卡片圆角 18dp、间距 14dp、内边距 18dp | 观感对齐 | 已调 |
 | 玻璃模糊（glasmio） | `settings/glasmio/*` | **未搬**（需 RenderEffect/Compose，纯 View 无等价物） |
 | 分组图标 | 资源 | **未搬**（需图标资源；当前无） |
-| 模块 App「兼容性检查」独立页 | `page.diagnostics` | **未搬**（当前合并成主页两行） |
+| 模块 App「兼容性检查」独立页 | `page.diagnostics` | **已搬**（7 项，返回键回主页） |
 
 ## 4. 诊断/状态数据口径
 

@@ -27,6 +27,10 @@ public final class GcleanLog {
         sXposed = xposed;
     }
 
+    public static boolean isVerbose() {
+        return sVerbose;
+    }
+
     /** 拿到宿主 Context 后开启文件日志（缓存的早期日志一并落盘）。 */
     public static void attachContext(android.content.Context ctx) {
         if (ctx == null) {
