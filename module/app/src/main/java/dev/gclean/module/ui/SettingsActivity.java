@@ -87,12 +87,13 @@ public class SettingsActivity extends Activity {
         if (bad == null) {
             return;
         }
+        final HostState warn = bad;
         sCompatWarned = true;
         new android.app.AlertDialog.Builder(this)
-                .setTitle(bad.label + " 版本超出适配表")
-                .setMessage(bad.label + " 当前 " + bad.version + " 不在适配表内。\n"
+                .setTitle(warn.label + " 版本超出适配表")
+                .setMessage(warn.label + " 当前 " + warn.version + " 不在适配表内。\n"
                         + "部分功能会静默跳过；点「查看诊断」看每一项到底挂没挂上。")
-                .setPositiveButton("查看诊断", (d, w) -> ScanDialog.show(this))
+                .setPositiveButton("查看诊断", (d, w) -> ScanDialog.show(this, warn.pkg))
                 .setNegativeButton("知道了", null)
                 .show();
     }
@@ -241,7 +242,7 @@ public class SettingsActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
         row.setPadding(0, UiKit.dp(this, 10), 0, UiKit.dp(this, 10));
-        row.setOnClickListener(v -> ScanDialog.show(this));
+        row.setOnClickListener(v -> ScanDialog.show(this, h.pkg));
 
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
@@ -318,7 +319,7 @@ public class SettingsActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, UiKit.dp(this, 11), 0, UiKit.dp(this, 11));
-        row.setOnClickListener(v -> ScanDialog.show(this));
+        row.setOnClickListener(v -> ScanDialog.show(this, null));
         TextView k = UiKit.text(this, "诊断", 14, mP.title, false);
         k.setLayoutParams(new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

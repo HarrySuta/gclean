@@ -175,8 +175,33 @@ public final class InHostPanel {
         sub.setText("改动后重启应用生效");
         sub.setTextSize(12);
         sub.setTextColor(p.textSecondary);
-        sub.setPadding(dp(a, 20), 0, dp(a, 20), dp(a, 20));
+        sub.setPadding(dp(a, 20), 0, dp(a, 20), dp(a, 4));
         root.addView(sub);
+
+        // DOUX 式摘要：分母=实际注册的项（supported），不是固定 12
+        Map<String, String> confSum = HostConfig.readAll(a);
+        int totalSum = 0;
+        int onSum = 0;
+        for (UiSchema.Group g : UiSchema.GROUPS) {
+            totalSum += UiSchema.supportedCount(g, cap -> supported(a, cap));
+            for (UiSchema.Item it : g.items) {
+                if (!supported(a, it.cap)) {
+                    continue;
+                }
+                boolean isOn = "tabs".equals(g.id)
+                        ? !HookPrefs.hiddenTabs.contains(it.keys[0])
+                        : allOn(confSum, it.keys);
+                if (isOn) {
+                    onSum++;
+                }
+            }
+        }
+        TextView sumText = new TextView(a);
+        sumText.setText("共 " + totalSum + " 项 · 已开 " + onSum + " 项");
+        sumText.setTextSize(11);
+        sumText.setTextColor(p.textSecondary);
+        sumText.setPadding(dp(a, 20), 0, dp(a, 20), dp(a, 14));
+        root.addView(sumText);
 
         ScrollView sv = new ScrollView(a);
         LinearLayout list = new LinearLayout(a);
@@ -207,14 +232,14 @@ public final class InHostPanel {
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(a, 16), dp(a, 16), dp(a, 16), dp(a, 16));
+        card.setPadding(dp(a, 18), dp(a, 16), dp(a, 18), dp(a, 16));
         // 带 ripple 的圆角背景：点按有涟漪反馈，更像原生
-        GradientDrawable cardBg = round(p.surface, dp(a, 16));
+        GradientDrawable cardBg = round(p.surface, dp(a, 18));
         card.setBackground(new android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(p.accentSoft), cardBg, cardBg));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(a, 12);
+        lp.bottomMargin = dp(a, 14);
         card.setLayoutParams(lp);
 
         LinearLayout texts = new LinearLayout(a);

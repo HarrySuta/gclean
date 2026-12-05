@@ -51,7 +51,8 @@ public final class ScanDialog {
         int skipped;
     }
 
-    public static void show(Activity a) {
+    /** 弹诊断：focusPkg 非空时只显示该宿主（点哪行看哪行），null 显示全部。 */
+    public static void show(Activity a, String focusPkg) {
         UiKit.Palette p = UiKit.palette(a);
         Dialog dialog = new Dialog(a);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -88,8 +89,12 @@ public final class ScanDialog {
                 ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(a, 460)));
 
         List<HostView> hosts = new ArrayList<>();
-        hosts.add(loadHost(a, Constants.PKG_HONGGUO, "红果短剧"));
-        hosts.add(loadHost(a, Constants.PKG_MANJU, "红果漫剧"));
+        if (focusPkg == null || Constants.PKG_HONGGUO.equals(focusPkg)) {
+            hosts.add(loadHost(a, Constants.PKG_HONGGUO, "红果短剧"));
+        }
+        if (focusPkg == null || Constants.PKG_MANJU.equals(focusPkg)) {
+            hosts.add(loadHost(a, Constants.PKG_MANJU, "红果漫剧"));
+        }
 
         boolean first = true;
         for (HostView h : hosts) {
