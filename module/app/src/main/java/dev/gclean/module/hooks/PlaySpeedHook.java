@@ -159,7 +159,16 @@ public final class PlaySpeedHook {
                                 ss.invoke(p, TARGET);
                                 if (!sApplied) {
                                     sApplied = true;
-                                    GcleanLog.i("播放调优: 应用参数时设为 " + TARGET + "（" + className + "）");
+                                    // 读回一次，确认真的是目标值（这是送到引擎的对象）
+                                    String check = "?";
+                                    try {
+                                        Object got = p.getClass().getMethod("getSpeed").invoke(p);
+                                        check = String.valueOf(got);
+                                    } catch (Throwable ignored) {
+                                        // 读不回就算了
+                                    }
+                                    GcleanLog.i("播放调优: 应用参数 " + className
+                                            + " speed=" + check + "（目标 " + TARGET + "）");
                                 }
                             } catch (Throwable ignored) {
                                 // 反射失败就原样应用
