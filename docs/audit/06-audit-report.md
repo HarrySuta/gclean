@@ -100,10 +100,10 @@
 |---|---|---|---|
 | R1 | F6 漫剧运行期失败无退回（**硬约束**） | `insert()` catch 里触发 `SettingsEntryHook.attach(activity)`（或失败计数后装浮层）；并修正「退回浮层」文案→真退回 | P0 |
 | R2 | F5 短剧 7.2.5.32 无入口 | `NativeSettingsEntry.install()==0` 时同样回落 `SettingsEntryHook.install`（与漫剧分支对齐）；README 兼容表同步修正 | P0 |
-| R3 | 观测缺口（U2/U3/U5/U10 的前置） | `hookReturnFalse/hookNoOp/hookNull` 拦截体加 logOnce 运行期探针（限频） | P1 |
+| R3 | 观测缺口（U2/U3/U5/U10 的前置） | ~~hookReturnFalse/hookNoOp/hookNull 加 logOnce 探针~~ **已完成**（`HookUtil.probeOnce`，每 id 一行「首次拦截」；e73/e74） | P1 ✓ |
 | R4 | F8 隐藏图标组件名 | `ComponentName(this, "dev.gclean.module.LauncherAlias")`（常量化）；异常打日志不再裸吞 | P1 |
-| R5 | F15 SplashAdHook 门控 | 删 install 期判断，改 hookFalseIf 运行时读开关（与 A3 同模式） | P1 |
-| R6 | F2 冷启竞态 | attachContext 改「立即+0/50/100/200/400ms 重试」缩短窗口；install summary 在配置就绪后补打一行真实快照 | P2 |
+| R5 | F15 SplashAdHook 门控 | ~~删 install 期判断，改运行时读开关~~ **已完成**（hookReturnFalseIf/hookNoOpIf；A=0 零拦截 e73、B=1 双探针 e74） | P1 ✓ |
+| R6 | F2 冷启竞态 | **已完成**：tryAttachContext 0/50/100/200/400ms 重试 + 「配置就绪」真实快照；拦截体 fail-open（`isConfigReady()` 未就绪放行，窗口内不再把用户关掉的开关架空——实测 A 组零拦截） | P2 ✓ |
 | R7 | F7 浮层样式深色 | buildRow 读 uiMode（同 KylinSettingsEntry 兜底样式） | P2 |
 | R8 | F9 NetAdBlock 无效层 | **方案 A**：删除（证据充分）；**方案 B**：保留但 UI 标注「无效，仅理论兜底」。建议 A（删除），防误导 | P2 |
 | R9 | README/交接文档过期表述 | 兼容表、日志口径、4 位→21 位、UpdateManager 两宿主 | P2 |

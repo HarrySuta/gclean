@@ -50,9 +50,8 @@ public final class SplashAdHook {
      * 放在这里会把冷启动拖慢，所以拆到 {@link #installManagerHooks} 后台跑。
      */
     public static int install(XposedInterface xposed, ClassLoader cl) {
-        if (!HookPrefs.isOn("ad.splash")) {
-            return 0;
-        }
+        // 修 F15：不在 install 期读开关（冷启竞态会把它架空成恒真）；
+        // 开关判断下沉到每次拦截（hookReturnFalseIf / hookNoOpIf）。
         int n = 0;
 
         // 1) 依赖层公共闸门：所有开屏/全屏广告都会问它
@@ -96,9 +95,7 @@ public final class SplashAdHook {
      * {@code canShowScreenAd} 闸门已经能拦住绝大多数开屏。
      */
     public static int installManagerHooks(XposedInterface xposed, ClassLoader cl, ApplicationInfo ai) {
-        if (!HookPrefs.isOn("ad.splash")) {
-            return 0;
-        }
+        // 同 install()：门控下沉到拦截体，不再在安装期判断
         return hookScreenAdManager(xposed, cl, ai);
     }
 
@@ -150,10 +147,11 @@ public final class SplashAdHook {
     }
 
     private static int hookReturnFalse(XposedInterface xposed, Method method, String id) {
-        return HookUtil.hookReturnFalse(xposed, method, id);
+        // 运行时读 ad.splash：关掉开关立即放行（F15 修复）
+        return HookUtil.hookReturnFalseIf(xposed, method, id, "ad.splash");
     }
 
     private static int hookNoOp(XposedInterface xposed, Method method, String id) {
-        return HookUtil.hookNoOp(xposed, method, id);
+        return HookUtil.hookNoOpIf(xposed, method, id, "ad.splash");
     }
 }

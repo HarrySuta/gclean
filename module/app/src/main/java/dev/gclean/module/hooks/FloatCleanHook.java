@@ -275,6 +275,7 @@ public final class FloatCleanHook {
                         if (!HookPrefs.isOn(purifyKey)) {
                             return chain.proceed();
                         }
+                        HookUtil.probeOnce("gclean.purify." + purifyKey);
                         dev.gclean.module.HookRegistry.hitById("gclean.purify." + purifyKey);
                         GcleanLog.i("净化: 屏蔽" + label);
                         return null;

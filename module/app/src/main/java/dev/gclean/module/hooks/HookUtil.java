@@ -75,6 +75,7 @@ final class HookUtil {
                     .setId(id)
                     .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                     .intercept(chain -> {
+                        probeOnce(id);
                         dev.gclean.module.HookRegistry.hitById(id);
                         return Boolean.FALSE;
                     });
@@ -100,6 +101,84 @@ final class HookUtil {
                     .setId(id)
                     .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                     .intercept(chain -> {
+                        probeOnce(id);
+                        dev.gclean.module.HookRegistry.hitById(id);
+                        return null;
+                    });
+            return 1;
+        } catch (Throwable t) {
+            GcleanLog.d("hook 失败(跳过): " + id + " " + t);
+            return 0;
+        }
+    }
+
+    /** 运行期探针：每个 id 只打一次「首次拦截」（观测缺口 U2/U3/U10）。 */
+    private static final java.util.Set<String> PROBED =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    static void probeOnce(String id) {
+        if (PROBED.add(id)) {
+            GcleanLog.i("运行期探针: " + id + " 首次拦截");
+        }
+    }
+
+    /**
+     * 运行时读开关版 hookReturnFalse：每次调用都判 {@code prefsKey}，
+     * 关掉开关立即放行（修 F15：install 期判断会被冷启竞态架空）。
+     */
+    static int hookReturnFalseIf(XposedInterface xposed, Method method, String id, String prefsKey) {
+        if (method == null) {
+            return 0;
+        }
+        if (method.getReturnType() != boolean.class && method.getReturnType() != Boolean.class) {
+            GcleanLog.d("跳过（返回类型不是 boolean）: " + id);
+            return 0;
+        }
+        try {
+            xposed.deoptimize(method);
+        } catch (Throwable ignored) {
+        }
+        try {
+            xposed.hook(method)
+                    .setId(id)
+                    .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                    .intercept(chain -> {
+                        // F2：配置未就绪（Application 未挂）前放行，避免窗口内默认全开把
+                        // 用户关掉的开关架空；就绪后才按用户配置拦截。
+                        if (!dev.gclean.module.HookPrefs.isConfigReady()
+                                || !dev.gclean.module.HookPrefs.isOn(prefsKey)) {
+                            return chain.proceed();
+                        }
+                        probeOnce(id);
+                        dev.gclean.module.HookRegistry.hitById(id);
+                        return Boolean.FALSE;
+                    });
+            return 1;
+        } catch (Throwable t) {
+            GcleanLog.d("hook 失败(跳过): " + id + " " + t);
+            return 0;
+        }
+    }
+
+    /** 运行时读开关版 hookNoOp。 */
+    static int hookNoOpIf(XposedInterface xposed, Method method, String id, String prefsKey) {
+        if (method == null) {
+            return 0;
+        }
+        try {
+            xposed.deoptimize(method);
+        } catch (Throwable ignored) {
+        }
+        try {
+            xposed.hook(method)
+                    .setId(id)
+                    .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                    .intercept(chain -> {
+                        if (!dev.gclean.module.HookPrefs.isConfigReady()
+                                || !dev.gclean.module.HookPrefs.isOn(prefsKey)) {
+                            return chain.proceed();
+                        }
+                        probeOnce(id);
                         dev.gclean.module.HookRegistry.hitById(id);
                         return null;
                     });
@@ -142,7 +221,9 @@ final class HookUtil {
                     .setId(id)
                     .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                     .intercept(chain -> {
-                        if (dev.gclean.module.HookPrefs.isOn(prefsKey)) {
+                        if (dev.gclean.module.HookPrefs.isConfigReady()
+                                && dev.gclean.module.HookPrefs.isOn(prefsKey)) {
+                            probeOnce(id);
                             dev.gclean.module.HookRegistry.hitById(id);
                             return Boolean.FALSE;
                         }

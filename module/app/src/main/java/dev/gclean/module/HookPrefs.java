@@ -136,6 +136,16 @@ public final class HookPrefs {
     }
 
     /**
+     * 配置是否已读取（F2 判据）。
+     *
+     * <p>Application 对象可能比配置读取先就绪，用「ctx 存在」判窗口会失真；
+     * 必须以 {@link #readNow()} 真正跑过一次为准。未就绪时拦截体放行（fail-open）。
+     */
+    public static boolean isConfigReady() {
+        return sEverRead;
+    }
+
+    /**
      * 强制重读一次配置。
      *
      * <p>面板里改完开关要立刻生效，不能走 {@link #refreshIfStale()}——
@@ -191,6 +201,11 @@ public final class HookPrefs {
             GcleanLog.i("配置来源: 宿主 SharedPreferences（" + raw.size() + " 项）");
         }
         apply(raw);
+        if (ctx != null) {
+            // 配置已从宿主真正读取过一次（含"空配置=全默认"）才算就绪；
+            // F2 fail-open 门控（HookUtil）以此为准。
+            sEverRead = true;
+        }
     }
 
     private static volatile boolean sSourceLogged;

@@ -199,39 +199,10 @@ public class GcleanModule extends XposedModule {
 
         HookPrefs.readNow();
 
-        // onPackageReady 时 Application 还没挂上，拿不到 Context 就读不到宿主里的配置。
-        // 稍微等一会儿再拿一次，拿到后 HookPrefs 会立刻重读（hook 内部都是运行时判断，
-        // 所以晚一点读到不影响最终行为）。
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-            try {
-                Class<?> thread = Class.forName("android.app.ActivityThread");
-                java.lang.reflect.Method m = thread.getDeclaredMethod("currentApplication");
-                m.setAccessible(true);
-                Object app = m.invoke(null);
-                if (app instanceof android.content.Context) {
-                    android.content.Context ctx = (android.content.Context) app;
-                    HookPrefs.attachContext(ctx);
-                    GcleanLog.attachContext(ctx);
-                    runAsync(() -> publishStatus(pkg, ai));
-                    // 首次进宿主（每版本一次）：宿主内弹「正在检测功能」→ 扫描 → 重启宿主
-                    int versionCode = 0;
-                    try {
-                        versionCode = (int) ctx.getPackageManager()
-                                .getPackageInfo(pkg, 0).getLongVersionCode();
-                    } catch (Throwable ignored) {
-                        // 拿不到版本就不弹，避免反复打扰
-                        versionCode = -1;
-                    }
-                    if (versionCode > 0 && !AdaptDialog.isDone(ctx, versionCode)
-                            && ctx instanceof android.app.Application) {
-                        AdaptDialog.maybeShow((android.app.Application) ctx, versionCode,
-                                () -> runDiscovery(cl, ai));
-                    }
-                }
-            } catch (Throwable t) {
-                GcleanLog.d("延迟拿 Context 失败: " + t);
-            }
-        }, 300L);
+        // onPackageReady 时 Application 常常还没挂上，拿不到 Context 就读不到宿主配置。
+        // 修 F2（冷启竞态）：0/50/100/200/400ms 快速重试拿到 Context，拿到后立刻重读
+        // 并打一行「配置就绪」真实快照——之前 300ms 单次等待窗口内 isOn 全是默认值。
+        tryAttachContext(pkg, ai, cl, 0);
         GcleanLog.i("install summary: config=" + configHooks + " gate=" + facadeHooks
                 + " refresh=" + refreshHooks + " purify=" + purifyHooks
                 + " tabs=" + tabHooks + " splash=" + splashHooks + " extra=" + extraHooks
@@ -302,6 +273,53 @@ public class GcleanModule extends XposedModule {
     }
 
     // ───────────────────────── 状态上报 ─────────────────────────
+
+    /**
+     * F2 修复：快速重试拿 Application Context（0/50/100/200/400ms），
+     * 拿到后 attachContext + 重读配置 + 打「配置就绪」真实快照。
+     */
+    private void tryAttachContext(String pkg, ApplicationInfo ai, ClassLoader cl, int attempt) {
+        android.content.Context ctx = null;
+        try {
+            Class<?> thread = Class.forName("android.app.ActivityThread");
+            java.lang.reflect.Method m = thread.getDeclaredMethod("currentApplication");
+            m.setAccessible(true);
+            Object app = m.invoke(null);
+            if (app instanceof android.content.Context) {
+                ctx = (android.content.Context) app;
+            }
+        } catch (Throwable t) {
+            GcleanLog.d("拿 Context 失败: " + t);
+        }
+        if (ctx == null) {
+            long[] delays = {0L, 50L, 100L, 200L, 400L};
+            if (attempt >= delays.length) {
+                GcleanLog.w("配置就绪: 等不到 Application，本轮走默认值（F2 窗口未关闭）");
+                return;
+            }
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                    () -> tryAttachContext(pkg, ai, cl, attempt + 1), delays[attempt]);
+            return;
+        }
+        final android.content.Context appCtx = ctx;
+        HookPrefs.attachContext(appCtx);
+        GcleanLog.attachContext(appCtx);
+        HookPrefs.readNow();
+        GcleanLog.i("配置就绪: " + HookPrefs.summary());
+        runAsync(() -> publishStatus(pkg, ai));
+        // 首次进宿主（每版本一次）：宿主内弹「正在检测功能」→ 扫描 → 重启宿主
+        try {
+            int versionCode = (int) appCtx.getPackageManager()
+                    .getPackageInfo(pkg, 0).getLongVersionCode();
+            if (versionCode > 0 && !AdaptDialog.isDone(appCtx, versionCode)
+                    && appCtx instanceof android.app.Application) {
+                AdaptDialog.maybeShow((android.app.Application) appCtx, versionCode,
+                        () -> runDiscovery(cl, ai));
+            }
+        } catch (Throwable ignored) {
+            // 拿不到版本就不弹，避免反复打扰
+        }
+    }
 
     /** 起一个一次性后台线程（不要在主线程做 IPC）。 */
     private static void runAsync(Runnable r) {
