@@ -1,0 +1,60 @@
+1796489040543 4/Gclean: onModuleLoaded: proc=com.phoenix.read
+1796489040543 4/Gclean: gclean-1.0.0 by HarrySuta loaded in com.phoenix.read, framework=Vector 2.2, api=102
+1796489040556 4/Gclean: 开始安装 hooks, pkg=com.phoenix.read, apk=/data/app/~~blEuSZ-yUi039HATGA93ew==/com.phoenix.read-ItB1qA_HAmrrHDiOE9lmUQ==/base.apk
+1796489040557 3/Gclean: 配置层 hook 已安装: Gson.fromJson(JsonReader, Type)
+1796489040557 3/Gclean: 配置层 hook 已安装: Gson.fromJson(String, Class)
+1796489040558 3/Gclean: 配置层 hook 已安装: Gson.fromJson(String, Type)
+1796489040564 3/Gclean: 位置层 hook 已安装: com.dragon.read.component.biz.impl.NsAdImpl#checkAdAvailable
+1796489040565 3/Gclean: 高刷 hook 已安装: Window#setAttributes
+1796489040566 3/Gclean: 净化: com.bytedance.ug.sdk.kmp.novel.pendant.manager.PendantController 里没找到 金币挂件 的挂载方法
+1796489040567 3/Gclean: 净化 hook 已安装: 继续看悬浮球
+1796489040567 3/Gclean: 净化: com.dragon.read.pages.main.z#h 不存在（首页悬浮窗）
+1796489040568 3/Gclean: 净化 hook 已安装: 一键领红包
+1796489040571 4/Gclean: 净化: 漫剧金币挂件 View hook 1 个类
+1796489040571 3/Gclean: 净化 hook 已安装: 计划挂件
+1796489040571 3/Gclean: 净化 hook 已安装: 计划挂件
+1796489040571 4/Gclean: 净化: 计划挂件 triggerEvent hook 2 条
+1796489040572 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040572 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040572 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040573 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040573 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040573 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040573 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040574 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040574 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040574 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040574 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040575 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040575 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040575 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040575 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796489040575 4/Gclean: 净化: 漫剧金币宝面板 hook 15 条
+1796489040575 3/Gclean: 净化: com.dragon.read.polaris.cold.start.l#m 不存在（增长条 m）
+1796489040575 3/Gclean: 净化: com.dragon.read.polaris.cold.start.l#tryShowLowTakeCashFloatingView 不存在（增长条 cash）
+1796489040576 4/Gclean: 底部导航 hook 已安装: b2
+1796489040579 4/Gclean: 开屏/全屏广告: 安装 3 条 hook
+1796489040581 4/Gclean: 补充广告闸门: 安装 5 条 hook
+1796489040585 4/Gclean: 播放调优: 画质 hook 2 条（ExtremelyHigh）
+1796489040585 4/Gclean: 播放调优: 倍速 hook 已装（PlaybackParams.setSpeed）
+1796489040589 4/Gclean: 播放调优: 倍速 arm 7 处（setSpeed + setPlaybackParams + 起播重贴）
+1796489040589 4/Gclean: 网络层: 广告域名拦截已安装
+1796489040591 4/Gclean: 补充净化: 已短路金币宝盒 tryAttach
+1796489040597 4/Gclean: 补充净化: 我的页推广格 → 隐藏
+1796489040598 4/Gclean: 补充净化: 小游戏卡 → 隐藏
+1796489040598 4/Gclean: 补充净化: 红包卡片/金币宝盒/我的页/首页浮窗 共 5 条
+1796489040598 4/Gclean: 防反制: 已短路 热修复 doInit
+1796489040599 4/Gclean: 防反制: 已短路 热修复 loadRemotePatch
+1796489040599 4/Gclean: 防反制: 已短路升级弹窗 h()
+1796489040599 4/Gclean: 防反制: 热修复/升级弹窗 共拦 3 条
+1796489040600 4/Gclean: 弹窗净化: 已安装（拦截推广类 Dialog）
+1796489040600 4/Gclean: 浮层兜底: 已挂到 WindowManagerGlobal.addView（1 个重载）
+1796489040601 3/Gclean: 原生入口: 找不到设置页门面类
+1796489040601 4/Gclean: 配置来源: 空配置（全部默认开启）ctx=false
+1796489040601 4/Gclean: install summary: config=3 gate=1 refresh=1 purify=2 tabs=1 splash=3 extra=5 entry=0 | scope=shared switches=22/22 refresh=true tabs=[]
+1796489041592 4/Gclean: 配置来源: 从 remote file 迁移 16 项到宿主
+1796489048602 4/Gclean: perf: gson=2 walks=0 hits=0 avg=11us max=21us total=0ms | dex=0ms/0files/0MB
+1796489051690 3/Gclean: 位置层 hook 已安装: ri2.a#checkAdAvailable
+1796489051690 4/Gclean: 位置层: 反查到实现类 [ri2.a]，安装 1 条 hook
+1796489052735 4/Gclean: 全屏广告: 实现类 [je2.c]，判定方法 2 条
+1796489052735 4/Gclean: install summary: gate-discovered=1 splash-manager=2 | perf: gson=2 walks=0 hits=0 avg=11us max=21us total=0ms | dex=2126ms/42files/320MB

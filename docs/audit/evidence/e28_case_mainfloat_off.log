@@ -1,0 +1,69 @@
+1796488202308 4/Gclean: onModuleLoaded: proc=com.phoenix.read
+1796488202308 4/Gclean: gclean-1.0.0 by HarrySuta loaded in com.phoenix.read, framework=Vector 2.2, api=102
+1796488202383 4/Gclean: 开始安装 hooks, pkg=com.phoenix.read, apk=/data/app/~~6dk0WPmjJY9dyI3yPvaOig==/com.phoenix.read-SfzZrNVEttWP-Fv6k5O6_w==/base.apk
+1796488202384 3/Gclean: 配置层 hook 已安装: Gson.fromJson(JsonReader, Type)
+1796488202385 3/Gclean: 配置层 hook 已安装: Gson.fromJson(String, Class)
+1796488202385 3/Gclean: 配置层 hook 已安装: Gson.fromJson(String, Type)
+1796488202387 3/Gclean: 位置层 hook 已安装: com.dragon.read.component.biz.impl.NsAdImpl#checkAdAvailable
+1796488202387 3/Gclean: 高刷 hook 已安装: Window#setAttributes
+1796488202388 3/Gclean: 净化 hook 已安装: 金币挂件
+1796488202388 3/Gclean: 净化 hook 已安装: 继续看悬浮球
+1796488202389 3/Gclean: 净化 hook 已安装: 首页悬浮窗
+1796488202389 4/Gclean: 净化: 首页悬浮窗命中 com.dragon.read.pages.main.z
+1796488202389 3/Gclean: 净化 hook 已安装: 一键领红包
+1796488202391 4/Gclean: 净化: 漫剧金币挂件 View hook 2 个类
+1796488202391 3/Gclean: 净化 hook 已安装: 计划挂件
+1796488202391 3/Gclean: 净化 hook 已安装: 计划挂件
+1796488202391 4/Gclean: 净化: 计划挂件 triggerEvent hook 2 条
+1796488202392 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796488202392 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796488202392 3/Gclean: 净化 hook 已安装: 漫剧金币宝盒
+1796488202392 4/Gclean: 净化: 漫剧金币宝面板 hook 3 条
+1796488202393 3/Gclean: 净化 hook 已安装: 增长条 m
+1796488202393 3/Gclean: 净化 hook 已安装: 增长条 cash
+1796488202394 4/Gclean: 底部导航 hook 已安装: r3
+1796488202396 4/Gclean: 开屏/全屏广告: 安装 7 条 hook
+1796488202398 4/Gclean: 补充广告闸门: 安装 5 条 hook
+1796488202400 4/Gclean: 播放调优: 画质 hook 2 条（ExtremelyHigh）
+1796488202401 4/Gclean: 播放调优: 倍速 hook 已装（PlaybackParams.setSpeed）
+1796488202404 4/Gclean: 播放调优: 倍速 arm 7 处（setSpeed + setPlaybackParams + 起播重贴）
+1796488202405 4/Gclean: 网络层: 广告域名拦截已安装
+1796488202406 4/Gclean: 补充净化: 已短路金币宝盒 tryAttach
+1796488202407 4/Gclean: 补充净化: 我的页推广格 → 隐藏
+1796488202407 4/Gclean: 补充净化: 小游戏卡 → 隐藏
+1796488202408 4/Gclean: 补充净化: 红包卡片/金币宝盒/我的页/首页浮窗 共 4 条
+1796488202408 4/Gclean: 防反制: 已短路 热修复 doInit
+1796488202408 4/Gclean: 防反制: 已短路 热修复 loadRemotePatch
+1796488202408 3/Gclean: 防反制: UpdateManager.h() 没匹配到（宿主可能改了方法名）
+1796488202408 4/Gclean: 防反制: 热修复/升级弹窗 共拦 2 条
+1796488202409 4/Gclean: 弹窗净化: 已安装（拦截推广类 Dialog）
+1796488202409 4/Gclean: 浮层兜底: 已挂到 WindowManagerGlobal.addView（1 个重载）
+1796488202410 4/Gclean: 原生入口: 定位到 com.dragon.read.kmp.mine.settings.ui.KmpSettingsPageKt#q
+1796488202410 4/Gclean: 配置来源: 空配置（全部默认开启）ctx=false
+1796488202410 4/Gclean: install summary: config=3 gate=1 refresh=1 purify=6 tabs=1 splash=7 extra=5 entry=1 | scope=shared switches=22/22 refresh=true tabs=[]
+1796488202532 3/Gclean: 配置改写: com.dragon.read.base.ssconfig.model.ShortSeriesAdConfig.shortVideoAdEnable -> false
+1796488202532 3/Gclean: 配置改写: com.dragon.read.base.ssconfig.model.ShortSeriesLandscapeInsertAdConfig.landscapeInsertAdEnable -> false
+1796488202949 5/Gclean: 慢改写 14ms class=com.dragon.read.component.shortvideo.api.config.ssconfig.RecommendSeriesVideoGoInnerOptV689 hits=0
+1796488202971 3/Gclean: 配置改写: com.bytedance.tomato.onestop.config.model.SeriesAdConfig.enableMultiSeriesFlowAd -> false
+1796488202973 5/Gclean: 慢改写 6ms class=com.bytedance.tomato.onestop.config.model.SettingsModel hits=1
+1796488203060 3/Gclean: 配置改写: AdConfigModel.adAvailableConfig 关闭 21 个广告位
+1796488203060 5/Gclean: 慢改写 10ms class=com.dragon.read.base.ssconfig.model.AdConfigModel hits=21
+1796488203064 5/Gclean: 慢改写 6ms class=com.dragon.read.base.ssconfig.model.WebUrlConfigModel hits=0
+1796488203066 5/Gclean: 慢改写 5ms class=com.dragon.read.base.ssconfig.model.AdConfigModel hits=0
+1796488203106 3/Gclean: 底部导航: 保留 首页
+1796488203107 3/Gclean: 底部导航: 保留 剧场
+1796488203119 3/Gclean: 底部导航: 保留 商城
+1796488203120 3/Gclean: 底部导航: 保留 我的
+1796488203150 4/Gclean: 播放调优: 起播画质被替换 720p -> ExtremelyHigh
+1796488203257 4/Gclean: 配置来源: 宿主 SharedPreferences（32 项）
+1796488204480 5/Gclean: 慢改写 6ms class=com.bytedance.ies.argus.bean.strategy.ContainerStrategyConfig hits=0
+1796488206597 4/Gclean: 净化: 屏蔽增长条 cash
+1796488206598 4/Gclean: 净化: 屏蔽增长条 cash
+1796488209296 4/Gclean: 净化: 屏蔽增长条 cash
+1796488209297 4/Gclean: 净化: 屏蔽增长条 cash
+1796488210411 4/Gclean: perf: gson=2512 walks=10 hits=27 avg=43us max=14651us total=108ms | dex=0ms/0files/0MB
+1796488211813 5/Gclean: 慢改写 7ms class=com.aweme.im.saas.business.account.model.OpenUser hits=0
+1796488212419 3/Gclean: 位置层 hook 已安装: eg3.a#checkAdAvailable
+1796488212419 4/Gclean: 位置层: 使用缓存实现类 eg3.a，跳过 DEX 扫描
+1796488212422 4/Gclean: 全屏广告: 实现类 [gb3.f]，判定方法 2 条
+1796488212422 4/Gclean: install summary: gate-discovered=1 splash-manager=2 | perf: gson=2836 walks=10 hits=27 avg=41us max=14651us total=117ms | dex=0ms/0files/0MB

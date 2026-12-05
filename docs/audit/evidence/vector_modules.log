@@ -1,0 +1,171 @@
+----part 1 start----
+[ 2026-12-05T15:07:43.795     1000:  2592:  2592 D/VectorModuleManager ] Loading module com.tsng.hidemyapplist
+[ 2026-12-05T15:07:43.805     1000:  2592:  2592 V/VectorModuleManager ] Loading class class icu.nullptr.hidemyapplist.xposed.XposedEntry
+[ 2026-12-05T15:07:43.829     1000:  2592:  2592 D/VectorModuleManager ] Loaded module com.tsng.hidemyapplist successfully.
+[ 2026-12-05T15:09:11.308    10209: 13707: 13707 D/VectorModuleManager ] Loading module io.github.shijiu.doux
+[ 2026-12-05T15:09:11.361    10209: 13707: 13707 V/VectorModuleManager ] Loading class class com.shijiuyyds.doux.ModuleEntry
+[ 2026-12-05T15:09:11.406    10209: 13707: 13707 D/VectorModuleManager ] Loaded module io.github.shijiu.doux successfully.
+[ 2026-12-05T15:09:49.426    10209: 15025: 15025 D/VectorModuleManager ] Loading module io.github.shijiu.doux
+[ 2026-12-05T15:09:49.468    10209: 15025: 15025 V/VectorModuleManager ] Loading class class com.shijiuyyds.doux.ModuleEntry
+[ 2026-12-05T15:09:49.526    10209: 15025: 15025 D/VectorModuleManager ] Loaded module io.github.shijiu.doux successfully.
+[ 2026-12-05T15:57:47.313    10209: 23683: 23683 D/VectorModuleManager ] Loading module io.github.shijiu.doux
+[ 2026-12-05T15:57:47.449    10209: 23683: 23683 V/VectorModuleManager ] Loading class class com.shijiuyyds.doux.ModuleEntry
+[ 2026-12-05T15:57:47.644    10209: 23683: 23683 D/VectorModuleManager ] Loaded module io.github.shijiu.doux successfully.
+[ 2026-12-05T15:57:50.964    10209: 23874: 23874 D/VectorModuleManager ] Loading module io.github.shijiu.doux
+[ 2026-12-05T15:57:51.074    10209: 23874: 23874 V/VectorModuleManager ] Loading class class com.shijiuyyds.doux.ModuleEntry
+[ 2026-12-05T15:57:51.252    10209: 23874: 23874 D/VectorModuleManager ] Loaded module io.github.shijiu.doux successfully.
+[ 2026-12-05T22:53:54.257    10217:  7648:  7648 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T22:53:54.260    10217:  7648:  7648 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T22:53:54.263    10217:  7648:  7648 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T22:54:04.769    10217:  8952:  8952 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T22:54:04.772    10217:  8952:  8952 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T22:54:04.774    10217:  8952:  8952 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T22:54:52.668    10217: 11106: 11106 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T22:54:52.702    10217: 11106: 11106 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T22:54:52.722    10217: 11106: 11106 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T22:54:57.615    10272: 11237: 11237 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T22:54:57.619    10272: 11237: 11237 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T22:54:57.623    10272: 11237: 11237 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T22:58:31.892    10217: 13326: 13326 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T22:58:31.895    10217: 13326: 13326 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T22:58:31.898    10217: 13326: 13326 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T22:58:40.021    10217: 14385: 14385 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T22:58:40.024    10217: 14385: 14385 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T22:58:40.026    10217: 14385: 14385 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:00:14.514    10217: 16311: 16311 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:00:14.525    10217: 16311: 16311 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:00:14.541    10217: 16311: 16311 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:00:18.718    10217: 16625: 16625 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:00:18.721    10217: 16625: 16625 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:00:18.724    10217: 16625: 16625 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:00:31.949    10272: 17032: 17032 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:00:31.953    10272: 17032: 17032 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:00:31.955    10272: 17032: 17032 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:02:47.840    10217: 18595: 18595 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:02:47.842    10217: 18595: 18595 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:02:47.845    10217: 18595: 18595 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:02:57.504    10217: 19563: 19563 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:02:57.507    10217: 19563: 19563 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:02:57.510    10217: 19563: 19563 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:04:10.296    10217: 21391: 21391 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:04:10.298    10217: 21391: 21391 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:04:10.301    10217: 21391: 21391 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:04:17.726    10217: 22299: 22299 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:04:17.729    10217: 22299: 22299 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:04:17.733    10217: 22299: 22299 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:04:37.187    10272: 22932: 22932 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:04:37.190    10272: 22932: 22932 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:04:37.192    10272: 22932: 22932 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:04:38.541    10217: 23499: 23499 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:04:38.560    10217: 23499: 23499 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:04:38.585    10217: 23499: 23499 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:04:42.577    10217: 24107: 24107 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:04:42.593    10217: 24107: 24107 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:04:42.606    10217: 24107: 24107 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:06:31.979    10272: 25737: 25737 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:06:31.981    10272: 25737: 25737 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:06:31.987    10272: 25737: 25737 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:10:47.854    10217: 27625: 27625 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:10:47.858    10217: 27625: 27625 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:10:47.860    10217: 27625: 27625 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:10:55.600    10217: 28558: 28558 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:10:55.602    10217: 28558: 28558 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:10:55.604    10217: 28558: 28558 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:11:36.980    10217: 29535: 29535 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:11:36.989    10217: 29535: 29535 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:11:37.002    10217: 29535: 29535 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:11:40.580    10217: 29869: 29869 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:11:40.589    10217: 29869: 29869 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:11:40.600    10217: 29869: 29869 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:12:18.591    10217: 30819: 30819 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:12:18.593    10217: 30819: 30819 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:12:18.595    10217: 30819: 30819 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:12:27.634    10217: 31773: 31773 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:12:27.637    10217: 31773: 31773 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:12:27.639    10217: 31773: 31773 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:13:22.810    10217:  1724:  1724 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:13:22.821    10217:  1724:  1724 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:13:24.100    10217:  1803:  1803 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:13:24.105    10217:  1803:  1803 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:13:24.109    10217:  1803:  1803 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:13:37.222    10217:  3833:  3833 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:13:37.225    10217:  3833:  3833 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:13:37.228    10217:  3833:  3833 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:13:37.534    10217:  3977:  3977 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:13:37.537    10217:  3977:  3977 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:13:37.541    10217:  3977:  3977 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:13:40.379    10217:  4456:  4456 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:13:40.381    10217:  4456:  4456 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:13:40.384    10217:  4456:  4456 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:14:36.930    10217: 10120: 10120 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:14:36.955    10217: 10120: 10120 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:14:36.969    10217: 10120: 10120 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:17:02.499    10217: 11256: 11256 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:17:02.501    10217: 11256: 11256 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:17:02.503    10217: 11256: 11256 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:17:10.967    10217: 12663: 12663 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:17:10.969    10217: 12663: 12663 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:17:10.972    10217: 12663: 12663 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:18:14.637    10217: 14681: 14681 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:18:14.639    10217: 14681: 14681 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:18:14.642    10217: 14681: 14681 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:18:25.521    10217: 15754: 15754 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:18:25.524    10217: 15754: 15754 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:18:25.526    10217: 15754: 15754 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:20:50.381    10272: 17486: 17486 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:20:50.384    10272: 17486: 17486 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:20:50.387    10272: 17486: 17486 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:20:51.910    10217: 17984: 17984 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:20:51.914    10217: 17984: 17984 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:20:51.917    10217: 17984: 17984 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:20:55.017    10217: 18441: 18441 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:20:55.026    10217: 18441: 18441 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:20:55.040    10217: 18441: 18441 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:25:01.156    10217: 21217: 21217 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:25:01.158    10217: 21217: 21217 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:25:01.161    10217: 21217: 21217 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:25:08.996    10217: 22048: 22048 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:25:08.999    10217: 22048: 22048 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:25:09.001    10217: 22048: 22048 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:26:12.255    10217: 23852: 23852 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:26:12.258    10217: 23852: 23852 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:26:12.260    10217: 23852: 23852 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:26:22.522    10217: 24766: 24766 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:26:22.524    10217: 24766: 24766 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:26:22.526    10217: 24766: 24766 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:27:38.564    10217: 26385: 26385 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:27:38.574    10217: 26385: 26385 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:27:38.589    10217: 26385: 26385 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:27:42.520    10217: 26681: 26681 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:27:42.531    10217: 26681: 26681 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:27:42.564    10217: 26681: 26681 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:31:28.126    10272: 27666: 27666 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:31:28.128    10272: 27666: 27666 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:31:28.131    10272: 27666: 27666 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:32:13.424    10217: 29379: 29379 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:32:13.426    10217: 29379: 29379 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:32:13.430    10217: 29379: 29379 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:32:23.766    10217: 30317: 30317 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:32:23.768    10217: 30317: 30317 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:32:23.770    10217: 30317: 30317 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:33:13.685    10217: 32005: 32005 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:33:13.689    10217: 32005: 32005 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:33:13.691    10217: 32005: 32005 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:33:23.721    10217:   442:   442 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:33:23.730    10217:   442:   442 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:33:23.742    10217:   442:   442 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:37:42.457    10217:  4443:  4443 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:37:42.469    10217:  4443:  4443 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:37:42.483    10217:  4443:  4443 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:37:46.012    10272:  4927:  4927 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:37:46.015    10272:  4927:  4927 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:37:46.017    10272:  4927:  4927 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:37:46.494    10217:  5370:  5370 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:37:46.511    10217:  5370:  5370 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:37:46.532    10217:  5370:  5370 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:58:48.138    10217: 12414: 12414 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:58:48.145    10217: 12414: 12414 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:58:48.148    10217: 12414: 12414 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.
+[ 2026-12-05T23:58:55.662    10217: 13542: 13542 D/VectorModuleManager ] Loading module io.github.ilhmtfmlt2.gclean
+[ 2026-12-05T23:58:55.665    10217: 13542: 13542 V/VectorModuleManager ] Loading class class dev.gclean.module.GcleanModule
+[ 2026-12-05T23:58:55.668    10217: 13542: 13542 D/VectorModuleManager ] Loaded module io.github.ilhmtfmlt2.gclean successfully.

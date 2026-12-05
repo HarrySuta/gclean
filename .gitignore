@@ -41,3 +41,6 @@ tools/gclean.conf
 *.log
 shot*.png
 tmp_*.xml
+
+# 审计证据不受日志忽略规则影响
+!docs/audit/evidence/*.log
