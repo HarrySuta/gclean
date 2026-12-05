@@ -116,7 +116,7 @@ l2 = panel_win(d.dump_hierarchy())
 check("一级/二级尺寸一致 %s=%s" % (l1, l2), bool(l1 and l2 and l1 == l2))
 check("二级·拦截短剧广告", d(text="拦截短剧广告").exists)
 check("二级·边界文案", d(textContains="不影响激励视频").exists)
-check("二级·全选按钮", d(textContains="全选").exists)
+check("二级·全选按钮", d(textContains="全选").exists or d(textContains="全不选").exists)
 
 print("== 6 关闭应用（漫剧真杀）")
 SET_K = "com.kylin.read/com.dragon.read.component.biz.impl.mine.settings.SettingsActivity"

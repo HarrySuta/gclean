@@ -59,6 +59,12 @@ TTNet 自研 DNS 栈不走 `InetAddress.getAllByName`；e39 实证广告请求�
 `module/keystore/` 不入库。旧钥口令曾泄露于早期提交历史（不可洗白），已换新钥；
 fork 者必须自行轮换。设备上旧签名 APK 需先卸载再装（签名变了）。
 
+**换签名后 LSPosed/Vector 的后遗症**（2026-12-06 实测踩坑）：
+签名变化会让 lspd ① 自动 `enabled=0` ② 清空 scope ③ 缓存的 `apk_path` 失效。
+表现为宿主零日志（模块静默不加载）。恢复：`tools/audit/fix_lspd_path.py` +
+`fix_lspd_module.py` 改 `/data/adb/lspd/config/modules_config.db`（su cp 可写，
+rm/wal 操作被 SELinux 拒），然后**重启设备**让 lspd 重载。
+
 ## 9. 调试纪律（踩坑记录）
 
 - 验证用元素级断言（uiautomator2）+ SP/文件直读，截图只做辅证。
