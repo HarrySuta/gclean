@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+DEV = __import__("os").environ.get("GCLEAN_ADB")
+if not DEV:
+    raise SystemExit("请设置环境变量 GCLEAN_ADB（adb 设备序列号）")
 """UI 全量验证矩阵（元素级）。
 覆盖：模块 App 结构 / 兼容性检查 / 分宿主诊断 / 自绘确认面板 / 面板尺寸与入口 / 关闭应用。
 用法: py -3.12 tools/audit/u2_ui_matrix.py
@@ -11,13 +14,13 @@ import sys
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import uiautomator2 as u2
 
-d = u2.connect("e411b8e5")
+d = u2.connect(DEV)
 MODULE = "io.github.harrysuta.gclean"
 results = []
 
 
 def adb(*args):
-    return subprocess.run(["adb", "-s", "e411b8e5"] + list(args), capture_output=True)
+    return subprocess.run(["adb", "-s", DEV] + list(args), capture_output=True)
 
 
 def check(name, ok):
@@ -56,7 +59,7 @@ def panel_win(xml):
 def cold(pkg, act=None, wait=10):
     adb("shell", "am", "force-stop", pkg)
     if act:
-        subprocess.run(["adb", "-s", "e411b8e5", "shell", "su", "-c", "am start -n " + act],
+        subprocess.run(["adb", "-s", DEV, "shell", "su", "-c", "am start -n " + act],
                        capture_output=True)
     else:
         adb("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1")

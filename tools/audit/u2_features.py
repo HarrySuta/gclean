@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+DEV = __import__("os").environ.get("GCLEAN_ADB")
+if not DEV:
+    raise SystemExit("请设置环境变量 GCLEAN_ADB（adb 设备序列号）")
 """验证本轮四项：副标题框架信息 / 日志查看弹框 / 生效率行+明细 / 顶栏截图。
 用法: py -3.12 tools/audit/u2_features.py
 """
@@ -9,7 +12,7 @@ import sys
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import uiautomator2 as u2
 
-d = u2.connect("e411b8e5")
+d = u2.connect(DEV)
 MODULE = "io.github.harrysuta.gclean"
 PHOENIX_SET = ("com.phoenix.read/"
                "com.dragon.read.component.biz.impl.mine.settings.KmpRootSettingsActivity")
@@ -18,7 +21,7 @@ results = []
 
 
 def su(cmd):
-    return subprocess.run(["adb", "-s", "e411b8e5", "shell", "su", "-c", cmd],
+    return subprocess.run(["adb", "-s", DEV, "shell", "su", "-c", cmd],
                           capture_output=True)
 
 
@@ -63,7 +66,7 @@ d.sleep(0.8)
 
 print("== 3 生效率行 + 明细（宿主内）")
 su("am force-stop com.phoenix.read")
-subprocess.run(["adb", "-s", "e411b8e5", "shell", "monkey", "-p", "com.phoenix.read",
+subprocess.run(["adb", "-s", DEV, "shell", "monkey", "-p", "com.phoenix.read",
                 "-c", "android.intent.category.LAUNCHER", "1"], capture_output=True)
 d.sleep(10)
 su("am start -n " + PHOENIX_SET)

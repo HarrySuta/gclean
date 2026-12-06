@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+DEV = __import__("os").environ.get("GCLEAN_ADB")
+if not DEV:
+    raise SystemExit("请设置环境变量 GCLEAN_ADB（adb 设备序列号）")
 """隐藏图标锁死回归：
 1) 隐藏 ON → alias 禁用
 2) 模拟"没有桌面图标"→ 只能从宿主内面板「打开净果管理」进（显式 intent）
@@ -12,7 +15,7 @@ import sys
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import uiautomator2 as u2
 
-d = u2.connect("e411b8e5")
+d = u2.connect(DEV)
 MODULE = "io.github.harrysuta.gclean"
 CLS = "dev.gclean.module.ui.SettingsActivity"
 PHOENIX_SET = ("com.phoenix.read/"
@@ -21,11 +24,11 @@ results = []
 
 
 def adb(*args):
-    return subprocess.run(["adb", "-s", "e411b8e5"] + list(args), capture_output=True)
+    return subprocess.run(["adb", "-s", DEV] + list(args), capture_output=True)
 
 
 def su(cmd):
-    return subprocess.run(["adb", "-s", "e411b8e5", "shell", "su", "-c", cmd],
+    return subprocess.run(["adb", "-s", DEV, "shell", "su", "-c", cmd],
                           capture_output=True)
 
 

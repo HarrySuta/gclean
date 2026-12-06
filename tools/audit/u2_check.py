@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+DEV = __import__("os").environ.get("GCLEAN_ADB")
+if not DEV:
+    raise SystemExit("请设置环境变量 GCLEAN_ADB（adb 设备序列号）")
 """uiautomator2 连接与登录态检查。
 用法: py -3.12 tools/audit/u2_check.py [截图名]
 """
@@ -8,7 +11,7 @@ import sys
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import uiautomator2 as u2
 
-d = u2.connect("e411b8e5")
+d = u2.connect(DEV)
 print("device:", d.info.get("productName"), "display:", d.info.get("displaySizeDpX"), "x", d.info.get("displaySizeDpY"))
 
 # 底栏「我的」元素级点击

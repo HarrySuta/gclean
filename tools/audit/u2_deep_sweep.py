@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+DEV = __import__("os").environ.get("GCLEAN_ADB")
+if not DEV:
+    raise SystemExit("请设置环境变量 GCLEAN_ADB（adb 设备序列号）")
 """深度排查（矩阵未覆盖项）：
 1) 面板开关拨动→SP 写回→拨回（真实读写闭环）
 2) tabs 语义（隐藏→tabs_hidden 写入）
@@ -15,18 +18,18 @@ import sys
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import uiautomator2 as u2
 
-d = u2.connect("e411b8e5")
+d = u2.connect(DEV)
 MODULE = "io.github.harrysuta.gclean"
 results = []
 EV = r"d:\Ai\Gclean\docs\audit\evidence"
 
 
 def adb(*args):
-    return subprocess.run(["adb", "-s", "e411b8e5"] + list(args), capture_output=True)
+    return subprocess.run(["adb", "-s", DEV] + list(args), capture_output=True)
 
 
 def su(cmd):
-    return subprocess.run(["adb", "-s", "e411b8e5", "shell", "su", "-c", cmd],
+    return subprocess.run(["adb", "-s", DEV, "shell", "su", "-c", cmd],
                           capture_output=True)
 
 

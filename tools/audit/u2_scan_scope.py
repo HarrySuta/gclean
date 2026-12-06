@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+DEV = __import__("os").environ.get("GCLEAN_ADB")
+if not DEV:
+    raise SystemExit("请设置环境变量 GCLEAN_ADB（adb 设备序列号）")
 """元素级验证：点某宿主状态行后，诊断弹窗里只出现该宿主段。
 用法: py -3.12 tools/audit/u2_scan_scope.py
 """
@@ -8,7 +11,7 @@ import sys
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import uiautomator2 as u2
 
-d = u2.connect("e411b8e5")
+d = u2.connect(DEV)
 PKG = "io.github.harrysuta.gclean"
 
 

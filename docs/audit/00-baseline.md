@@ -4,7 +4,7 @@
 - **工作分支**：`audit/converge`（每个关注点一次提交）
 - **回滚**：`git reset --hard pre-audit-20261205`
 - **基线 APK**：`module/app/build/outputs/apk/release/app-release.apk`（编译通过，lint 0 error / 8 warning）
-- **真机**：小米 2206122SC / Android 12 / KernelSU / Vector 2.2（adb `e411b8e5`）
+- **真机**：小米 2206122SC / Android 12 / KernelSU / Vector 2.2（adb `[设备序列号]`）
   - 红果短剧 `com.phoenix.read` 7.4.7.32；红果漫剧 `com.kylin.read` 7.4.7.32
 
 ## 已知能工作的行为清单（基线口径）

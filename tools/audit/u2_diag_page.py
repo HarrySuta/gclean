@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+DEV = __import__("os").environ.get("GCLEAN_ADB")
+if not DEV:
+    raise SystemExit("请设置环境变量 GCLEAN_ADB（adb 设备序列号）")
 """元素级验证：兼容性检查二级页 7 项 + 返回 + 详细日志开关。
 用法: py -3.12 tools/audit/u2_diag_page.py
 """
@@ -8,7 +11,7 @@ import sys
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import uiautomator2 as u2
 
-d = u2.connect("e411b8e5")
+d = u2.connect(DEV)
 PKG = "io.github.harrysuta.gclean"
 ITEMS = ["清除适配缓存", "本地适配缓存", "适配日志", "运行日志",
          "LSPosed日志", "详细调试日志", "复制环境摘要"]

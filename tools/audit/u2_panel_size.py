@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+DEV = __import__("os").environ.get("GCLEAN_ADB")
+if not DEV:
+    raise SystemExit("请设置环境变量 GCLEAN_ADB（adb 设备序列号）")
 """最终判定：一级/二级窗口尺寸一致 + 应用设置页（关闭宿主）可达。
 用法: py -3.12 tools/audit/u2_panel_size.py [phoenix|kylin] [kill]
 """
@@ -18,11 +21,11 @@ SET = {
     "kylin": PKG + "/com.dragon.read.component.biz.impl.mine.settings.SettingsActivity",
 }[which]
 
-d = u2.connect("e411b8e5")
+d = u2.connect(DEV)
 
 
 def adb(*args):
-    return subprocess.run(["adb", "-s", "e411b8e5"] + list(args), capture_output=True)
+    return subprocess.run(["adb", "-s", DEV] + list(args), capture_output=True)
 
 
 def panel_win(xml):
@@ -59,7 +62,7 @@ def click(text):
 adb("shell", "am", "force-stop", PKG)
 adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
 d.sleep(10)
-subprocess.run(["adb", "-s", "e411b8e5", "shell", "su", "-c", "am start -n " + SET],
+subprocess.run(["adb", "-s", DEV, "shell", "su", "-c", "am start -n " + SET],
                capture_output=True)
 d.sleep(3)
 click("净果设置")

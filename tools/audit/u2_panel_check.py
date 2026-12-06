@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+DEV = __import__("os").environ.get("GCLEAN_ADB")
+if not DEV:
+    raise SystemExit("请设置环境变量 GCLEAN_ADB（adb 设备序列号）")
 """元素级验证宿主内面板：摘要行「共 N 项 · 已开 M 项」+ 四组卡片 + 二级开关。
 用法: py -3.12 tools/audit/u2_panel_check.py [phoenix|kylin]
 """
@@ -16,9 +19,9 @@ CLS = {
 }
 which = sys.argv[1] if len(sys.argv) > 1 else "phoenix"
 pkg = PKG[which]
-d = u2.connect("e411b8e5")
+d = u2.connect(DEV)
 
-subprocess.run(["adb", "-s", "e411b8e5", "shell", "su", "-c", "am start -n " + CLS[which]],
+subprocess.run(["adb", "-s", DEV, "shell", "su", "-c", "am start -n " + CLS[which]],
                capture_output=True)
 d.sleep(2.5)
 

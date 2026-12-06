@@ -64,4 +64,4 @@
 | `docs/交接文档.md` | 交接材料（本次审计输入） |
 | `dream-hook/`、`refs/`、`apk/` | 嵌套仓库/第三方源码/宿主 APK，.gitignore 排除 |
 | `SUMMARY`/`SOURCE_URL`/`LICENSE`/`README.md` | 上架材料；README 有过期表述（见审计报告） |
-| `module/keystore/signing.properties` | 本地签名配置（gitignore）；⚠ **git 历史含明文口令 `gclean2026`（fa4709b 删除前两个提交），仓库 public** |
+| `module/keystore/signing.properties` | 本地签名配置（gitignore）；⚠ **git 历史含明文口令 `（旧口令，已作废）`（fa4709b 删除前两个提交），仓库 public** |

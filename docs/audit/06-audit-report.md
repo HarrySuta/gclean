@@ -37,7 +37,7 @@
 
 ### 安全遗留
 
-- `module/keystore/signing.properties` 已 gitignore，但 **git 历史含明文口令 `gclean2026`**（fa4709b 前的两个提交），仓库若公开必须**吊销换钥**（历史改写不能洗掉已泄露事实）。
+- `module/keystore/signing.properties` 已 gitignore，但 **git 历史含明文口令 `（旧口令，已作废）`**（fa4709b 前的两个提交），仓库若公开必须**吊销换钥**（历史改写不能洗掉已泄露事实）。
 
 ---
 
