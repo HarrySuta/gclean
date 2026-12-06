@@ -55,8 +55,9 @@
 
 ## 致谢
 
-悬浮件净化与底部导航的实现参考 [clear-tomato](https://github.com/wuqiao309/clear-tomato)（GPL-3.0），
-另参考 Peeler、FanqieHook、zen、Rain、MyTomato、ReadGuo 等项目。
+- [松影（c617219367）](https://github.com/c617219367) — 对本项目的支持
+- [clear-tomato](https://github.com/wuqiao309/clear-tomato)（GPL-3.0）— 悬浮件净化与底部导航的实现参考
+- 另参考 Peeler、FanqieHook、zen、Rain、MyTomato、ReadGuo 等项目
 
 ## 免责声明
 
