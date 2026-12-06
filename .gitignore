@@ -70,3 +70,6 @@ tools/cfr.jar
 tools/dex-tools*
 docs/audit/evidence/mc*.db
 mc.db*
+
+# 发布用 APK 副本
+gclean-*.apk
