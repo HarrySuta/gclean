@@ -140,8 +140,14 @@ public final class ScanDialog {
             h.installed = false;
         }
         h.snap = StatusStore.get(a, pkg);
+        Boolean inScope = SettingsStore.scopeContains(pkg);
         if (!h.installed) {
             h.reason = "宿主未安装";
+        } else if (inScope == null) {
+            h.reason = "框架未激活";
+        } else if (!inScope) {
+            h.reason = "作用域未勾选（在 LSPosed/Vector 中勾选后强停宿主）";
+            h.snap = null;
         } else if (h.snap == null || h.snap.keys.isEmpty()) {
             h.reason = "进程未注入（需强停重开）";
         } else if (h.snap.code != h.code || !h.version.equals(h.snap.version)) {

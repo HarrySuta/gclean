@@ -224,11 +224,17 @@ public class SettingsActivity extends Activity {
             h.installed = false;
         }
         h.snap = StatusStore.get(this, pkg);
+        Boolean inScope = SettingsStore.scopeContains(pkg);
         if (!h.installed) {
             h.reason = "宿主未安装";
+        } else if (inScope == null) {
+            h.reason = "框架未激活";
+        } else if (!inScope) {
+            // 硬判据：作用域没勾 → 不管快照多新都算未接入（修「取消勾选仍显示已适配」）
+            h.reason = "作用域未勾选（在 LSPosed/Vector 中勾选后强停宿主）";
+            h.snap = null;
         } else if (h.snap == null || h.snap.keys.isEmpty()) {
-            h.reason = SettingsStore.connected()
-                    ? "进程未注入（需强停重开）" : "框架未激活";
+            h.reason = "进程未注入（需强停重开）";
         } else if (h.snap.code != h.code || !h.version.equals(h.snap.version)) {
             h.reason = "进程未注入（需强停重开）";
         } else if (!StatusStore.inCompat(pkg, h.version)) {

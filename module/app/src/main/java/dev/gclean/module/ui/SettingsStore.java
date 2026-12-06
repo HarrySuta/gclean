@@ -53,6 +53,26 @@ public final class SettingsStore {
         return sService;
     }
 
+    /**
+     * 该包当前是否在模块作用域内（libxposed service 实时查询）。
+     * 这是「是否接入」的硬判据：Vector/LSPosed 里取消勾选后会立刻反映，
+     * 不依赖宿主是否重启、也不看旧快照。
+     *
+     * @return true=在作用域；false=不在；null=框架未连接（无法判断）
+     */
+    public static Boolean scopeContains(String pkg) {
+        XposedService s = sService;
+        if (s == null) {
+            return null;
+        }
+        try {
+            java.util.List<String> scope = s.getScope();
+            return scope != null && scope.contains(pkg);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     public static String frameworkInfo() {
         XposedService s = sService;
         if (s == null) {
