@@ -210,7 +210,8 @@ public final class ScanDialog {
         }
 
         String judge = h.label + "：已适配 · 已挂载 " + h.mounted + " 项"
-                + " · 已命中 " + h.hit + " 项 · 未适配 " + h.skipped + " 项";
+                + " · 已命中 " + h.hit + " 项 · 未适配 " + h.skipped + " 项"
+                + (h.snap != null ? " · 注入于 " + fmtTime(h.snap.time) : "");
         TextView j = UiKit.text(a, judge, 12, p.title, false);
         j.setPadding(0, UiKit.dp(a, 8), 0, UiKit.dp(a, 6));
         card.addView(j);

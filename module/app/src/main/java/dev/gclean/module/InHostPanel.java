@@ -252,8 +252,6 @@ public final class InHostPanel {
                         android.widget.Toast.LENGTH_SHORT).show();
             }
         });
-        list.addView(openMgr);
-
         // 一级底部：「关闭应用」按钮——让设置/hook 立即重载（DOUX「重启抖音」同款），
         // 一键直点，不绕二级页。确认面板与模块 App 同风格。
         TextView closeBtn = new TextView(a);
@@ -270,9 +268,19 @@ public final class InHostPanel {
         closeBtn.setOnClickListener(v -> dev.gclean.module.ui.UiKit.confirm(a,
                 "关闭应用", "关闭后需要重新打开宿主，设置与 hook 才会生效。",
                 "关闭", "取消", () -> restartHost(a)));
-        list.addView(closeBtn);
 
-        // 关闭入口在右上角「×」，底部不再放按钮
+        // 固定页脚：两个按钮不进滚动区（列表再长也永远可见——生效率行加入后
+        // 曾把关闭按钮挤出视区，矩阵实测点不到，改为 footer）
+        LinearLayout footer = new LinearLayout(a);
+        footer.setOrientation(LinearLayout.VERTICAL);
+        footer.setPadding(dp(a, 16), dp(a, 10), dp(a, 16), dp(a, 10));
+        LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        openMgr.setLayoutParams(olp);
+        footer.addView(openMgr, olp);
+        footer.addView(closeBtn, blp);
+        root.addView(footer);
+
         root.setLayoutParams(pageLp(a));
         return root;
     }
@@ -589,13 +597,23 @@ public final class InHostPanel {
     private static View effRow(Activity a, Palette p) {
         int total = 0;
         int live = 0;
+        int absent = 0;
         for (String cap : Constants.ALL_CAP_KEYS) {
+            String st = HookRegistry.stateOf(cap);
+            String reason = HookRegistry.reasonOf(cap);
+            // 「宿主本来就没有这个功能」不算未生效：否则生效率永远差一项
+            boolean featureAbsent = HookRegistry.SKIP.equals(st)
+                    && reason != null && reason.startsWith("宿主无此功能");
+            if (featureAbsent) {
+                absent++;
+                continue;
+            }
             total++;
             if (HookRegistry.available(cap)) {
                 live++;
             }
         }
-        int pct = total == 0 ? 0 : live * 100 / total;
+        int pct = total == 0 ? 100 : live * 100 / total;
 
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -625,7 +643,8 @@ public final class InHostPanel {
         card.addView(row);
 
         TextView d = new TextView(a);
-        d.setText(live + "/" + total + " 项已挂载 · 点击查看明细");
+        d.setText(live + "/" + total + " 项已挂载 · 点击查看明细"
+                + (absent > 0 ? "（另有 " + absent + " 项宿主无此功能）" : ""));
         d.setTextSize(11);
         d.setTextColor(p.textSecondary);
         d.setPadding(0, dp(a, 4), 0, 0);

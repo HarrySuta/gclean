@@ -360,6 +360,8 @@ public class GcleanModule extends XposedModule {
                 }
             }
             h.summary = "已挂载 " + mounted + " 项 / 未适配 " + HookRegistry.skippedCount() + " 项";
+        // 运行日志尾部随快照上报：模块 App 无需 root 即可查看（注入进程自己读 filesDir）
+        h.log = GcleanLog.tail(12000);
 
             String blob = StatusStore.encode(h);
 

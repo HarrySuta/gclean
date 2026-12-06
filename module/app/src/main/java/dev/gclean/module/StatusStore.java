@@ -44,6 +44,8 @@ public final class StatusStore {
         public int api;
         public String process = "";
         public String summary = "";
+        /** 宿主运行日志尾部（注入侧自读，免 root；换行以 \\u0004 编码）。 */
+        public String log = "";
         /** capKey → {state, reason, hits} */
         public final Map<String, String[]> keys = new LinkedHashMap<>();
     }
@@ -61,7 +63,8 @@ public final class StatusStore {
                 .append(san(h.framework)).append(SEP)
                 .append(h.api).append(SEP)
                 .append(san(h.process)).append(SEP)
-                .append(san(h.summary));
+                .append(san(h.summary)).append(SEP)
+                .append(logEsc(h.log));
         for (Map.Entry<String, String[]> e : h.keys.entrySet()) {
             String[] v = e.getValue();
             sb.append(REC).append(san(e.getKey())).append(INNER)
@@ -88,6 +91,9 @@ public final class StatusStore {
             h.api = parseInt(f[5]);
             h.process = f[6];
             h.summary = f[7];
+            if (f.length >= 9) {
+                h.log = f[8].replace('\u0004', '\n');
+            }
         }
         for (int i = 1; i < recs.length; i++) {
             String[] kv = recs[i].split(String.valueOf(INNER));
@@ -210,6 +216,15 @@ public final class StatusStore {
             }
         }
         return false;
+    }
+
+    /** 日志字段专用：保留换行（编码成 \u0004），其余分隔符照常打散。 */
+    private static String logEsc(String s) {
+        if (s == null) {
+            return "";
+        }
+        return s.replace('\n', '\u0004')
+                .replace(SEP, ' ').replace(REC, ' ').replace(INNER, ' ');
     }
 
     private static String san(String s) {

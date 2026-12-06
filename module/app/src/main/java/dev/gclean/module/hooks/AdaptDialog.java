@@ -157,16 +157,20 @@ public final class AdaptDialog {
         box.setBackground(round(up.card, dp(a, 16)));
         box.setPadding(dp(a, 22), dp(a, 20), dp(a, 22), dp(a, 18));
 
+        final boolean isManju = "com.kylin.read".equals(a.getPackageName());
+        final String hostName = isManju ? "红果漫剧" : "红果短剧";
+
         TextView title = new TextView(a);
-        title.setText("正在检测功能");
-        title.setTextSize(17);
+        title.setText(hostName + " · 正在检测功能");
+        title.setTextSize(19);
         title.setTextColor(up.title);
         title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         box.addView(title);
 
         TextView body = new TextView(a);
         body.setText("正在扫描宿主的功能接口，请稍候。");
-        body.setTextSize(12);
+        body.setTextSize(13);
+        body.setLineSpacing(dp(a, 3), 1f);
         body.setTextColor(up.sub);
         body.setPadding(0, dp(a, 8), 0, dp(a, 12));
         box.addView(body);
@@ -218,9 +222,12 @@ public final class AdaptDialog {
                     }
                 }
                 bar.setVisibility(View.GONE);
-                title.setText("检测完成");
-                body.setText("已挂载 " + ok + " 项 · 未适配 " + bad + " 项\n"
-                        + "重启宿主后模块才会生效。");
+                title.setText(hostName + " · 检测完成");
+                body.setText("已挂载 " + ok + " 项 · 未适配 " + bad + " 项\n\n"
+                        + "重启宿主后模块才会生效。\n"
+                        + "设置入口：" + (isManju
+                        ? "我的 → 右上菜单 → 设置 → 净果设置"
+                        : "我的 → 设置 → 净果设置"));
                 btn.setVisibility(View.VISIBLE);
                 markDone(appCtx, versionCode);
                 btn.setOnClickListener(v -> {

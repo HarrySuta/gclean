@@ -264,13 +264,10 @@ public class SettingsActivity extends Activity {
         String status;
         int color;
         if (h.connected) {
-            int mounted = 0;
-            for (String[] v : h.snap.keys.values()) {
-                if (!HookRegistry.SKIP.equals(v[0])) {
-                    mounted++;
-                }
-            }
-            status = "已适配 · " + h.version + " · 已挂载 " + mounted + " 项（点开看明细）";
+            // 状态来自上次注入快照：必须显示注入时间，否则作用域被取消后
+            // 旧快照会一直假装「已生效」（用户实测过的问题）
+            status = "已适配 · " + h.version + " · 注入于 " + fmtTime(h.snap.time)
+                    + "（点开看明细）";
             color = mP.accent;
         } else {
             status = "未适配 · " + h.reason;
@@ -344,17 +341,20 @@ public class SettingsActivity extends Activity {
         root.addView(desc);
 
         LinearLayout box = card(null);
-        box.addView(diagRow("清除适配缓存", "重新前台扫描后须重启宿主", v ->
+        box.addView(diagRow("清除适配缓存", lastClearText(), v ->
                 UiKit.confirm(this, "清除适配缓存",
-                        "清除当前宿主的扫描缓存，宿主下次启动时重新扫描。"
-                                + "功能设置与运行故障记录不受影响；清除后需要重启宿主，模块才会重新校验。",
+                        "只清除扫描缓存（gclean_dex*.cache），宿主下次启动时重新扫描。"
+                                + "开关、底栏显隐等配置保存在宿主内，不会被清除；"
+                                + "清除后需要重启宿主，模块才会重新校验。",
                         "清除", "取消",
                         () -> {
+                            markCleared();
                             boolean ok = StatusStore.requestClearCache(this);
                             toast("缓存已清除，请重启宿主后重新校验");
                             if (!ok) {
                                 toast("框架未连接，重启宿主后重试");
                             }
+                            setContentView(buildDiagPage());   // 立即刷新「上次清除」状态
                         })));
         box.addView(UiKit.divider(this, mP.line));
         box.addView(diagRow("本地适配缓存", "宿主私有目录 gclean_dex*.cache，按版本命名", v ->
@@ -368,19 +368,13 @@ public class SettingsActivity extends Activity {
                 UiKit.viewer(this, "适配日志", diagText(), "复制日志",
                         () -> toast("已复制"))));
         box.addView(UiKit.divider(this, mP.line));
-        box.addView(diagRow("运行日志", "宿主 files/gclean.log（点击查看）", v ->
-                UiKit.viewer(this, "运行日志", readHostLogs(), "复制日志",
+        box.addView(diagRow("运行日志", "宿主上报的最近日志（免 root，点击查看）", v ->
+                UiKit.viewer(this, "运行日志", readHostLogsFromStatus(), "复制日志",
                         () -> {
-                            copyText(readHostLogs());
+                            copyText(readHostLogsFromStatus());
                             toast("已复制");
                         })));
-        box.addView(UiKit.divider(this, mP.line));
-        box.addView(diagRow("LSPosed日志", "框架日志中 Gclean 相关（点击查看）", v ->
-                UiKit.viewer(this, "LSPosed 日志", readLspdLog(), "复制日志",
-                        () -> {
-                            copyText(readLspdLog());
-                            toast("已复制");
-                        })));
+        // （LSPosed日志行已删：框架日志需 root 才能读，内容与运行日志重复）
         box.addView(UiKit.divider(this, mP.line));
         box.addView(diagToggle("详细调试日志",
                 StatusStore.verboseEnabled(this) ? "开" : "关",
@@ -539,60 +533,54 @@ public class SettingsActivity extends Activity {
 
     // ───────────────────────── 诊断信息（与扫描弹窗同源） ─────────────────────────
 
-    // ───────────────────────── 日志读取（root 尽力而为） ─────────────────────────
+    // ───────────────────────── 清除适配缓存的状态反馈 ─────────────────────────
 
-    /** 以 root 读文件/命令输出；失败返回空串。 */
-    private String readSu(String cmd) {
-        Process pr = null;
-        try {
-            pr = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
-            java.io.BufferedReader r = new java.io.BufferedReader(
-                    new java.io.InputStreamReader(pr.getInputStream(), "UTF-8"));
-            StringBuilder sb = new StringBuilder();
-            char[] buf = new char[8192];
-            int n;
-            long total = 0;
-            while ((n = r.read(buf)) >= 0 && total < 200_000) {
-                sb.append(buf, 0, n);
-                total += n;
+    private static final String SP_UI = "gclean_ui";
+    private static final String K_LAST_CLEAR = "last_clear";
+
+    /** 「清除适配缓存」行的副文案：上次清除时间 + 需要重启宿主。 */
+    private String lastClearText() {
+        long t = getSharedPreferences(SP_UI, MODE_PRIVATE).getLong(K_LAST_CLEAR, 0L);
+        if (t <= 0) {
+            return "从未清除 · 清除后需重启宿主";
+        }
+        String ts = new java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault())
+                .format(new java.util.Date(t));
+        return "上次清除 " + ts + " · 重启宿主后生效";
+    }
+
+    private void markCleared() {
+        getSharedPreferences(SP_UI, MODE_PRIVATE).edit()
+                .putLong(K_LAST_CLEAR, System.currentTimeMillis()).apply();
+    }
+
+    // ───────────────────────── 运行日志（读注入侧上报的快照，免 root） ─────────────────────────
+
+    /**
+     * 两宿主的运行日志：注入进程在 publishStatus 时把 files/gclean.log 尾部
+     * 一起上报（它读自己的 filesDir，不需要 root）——模块 App 直接从快照取。
+     */
+    private String readHostLogsFromStatus() {
+        StringBuilder sb = new StringBuilder();
+        for (String[] hp : new String[][]{
+                {Constants.PKG_HONGGUO, "红果短剧"}, {Constants.PKG_MANJU, "红果漫剧"}}) {
+            StatusStore.Host h = StatusStore.get(this, hp[0]);
+            sb.append("===== ").append(hp[1]);
+            if (h.version != null && !h.version.isEmpty()) {
+                sb.append(" ").append(h.version);
             }
-            r.close();
-            pr.waitFor();
-            return sb.toString();
-        } catch (Throwable t) {
-            return "";
-        } finally {
-            if (pr != null) {
-                pr.destroy();
+            sb.append(" =====\n");
+            if (h.log == null || h.log.trim().isEmpty()) {
+                sb.append("（暂无上报：打开宿主后自动同步）\n");
+            } else {
+                sb.append(h.log);
+                if (!h.log.endsWith("\n")) {
+                    sb.append('\n');
+                }
             }
+            sb.append('\n');
         }
-    }
-
-    /** 两宿主的运行日志（files/gclean.log）。超出上限保尾。 */
-    private String readHostLogs() {
-        String s = readSu("cat /data/data/com.phoenix.read/files/gclean.log 2>/dev/null; "
-                + "echo '===== 红果漫剧 ====='; "
-                + "cat /data/data/com.kylin.read/files/gclean.log 2>/dev/null");
-        if (s.trim().isEmpty()) {
-            return "（读取失败：需要 root 权限，或宿主尚未写日志）";
-        }
-        return tail(s, 60_000);
-    }
-
-    /** 框架日志里的 Gclean 相关行（/data/adb/lspd/log*）。 */
-    private String readLspdLog() {
-        String s = readSu("grep -h -E 'Gclean|gclean' /data/adb/lspd/log /data/adb/lspd/log.old 2>/dev/null");
-        if (s.trim().isEmpty()) {
-            s = readSu("tail -c 20000 /data/adb/lspd/log 2>/dev/null");
-        }
-        if (s.trim().isEmpty()) {
-            return "（读取失败：需要 root 权限，或框架日志为空）";
-        }
-        return tail(s, 40_000);
-    }
-
-    private static String tail(String s, int max) {
-        return s.length() <= max ? s : "…（截断，只保留尾部）\n" + s.substring(s.length() - max);
+        return sb.toString().trim();
     }
 
     private void copyDiagnostics() {

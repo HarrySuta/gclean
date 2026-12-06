@@ -81,7 +81,7 @@ check("模块版本行", d(text="模块版本").exists)
 
 print("== 2 兼容性检查页")
 click("兼容性检查")
-for it in ["清除适配缓存", "本地适配缓存", "适配日志", "运行日志", "LSPosed日志", "详细调试日志", "复制环境摘要"]:
+for it in ["清除适配缓存", "本地适配缓存", "适配日志", "运行日志", "详细调试日志", "复制环境摘要"]:
     check("  项:" + it, d(text=it).exists)
 d.press("back")
 d.sleep(1)

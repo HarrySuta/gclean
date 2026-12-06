@@ -27,6 +27,29 @@ public final class GcleanLog {
         sXposed = xposed;
     }
 
+    /**
+     * 取本宿主日志尾部（注入进程自读自己的 filesDir，免 root）。
+     * 供状态上报带一条给模块 App 显示；读不到返回空串。
+     */
+    public static String tail(int maxChars) {
+        java.io.File f = sLogFile;
+        if (f == null || !f.exists()) {
+            return "";
+        }
+        try {
+            java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "r");
+            long len = raf.length();
+            long start = Math.max(0, len - maxChars);
+            raf.seek(start);
+            byte[] buf = new byte[(int) (len - start)];
+            raf.readFully(buf);
+            raf.close();
+            return new String(buf, "UTF-8");
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     public static boolean isVerbose() {
         return sVerbose;
     }

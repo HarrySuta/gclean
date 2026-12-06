@@ -192,9 +192,18 @@ public final class FloatCleanHook {
         }
         installed += growthM + growthCash;
         // UI 上「屏蔽提现引导条」对应两个 key（growth.m + growth.cash），
-        // 任一装上就算可用——不然漫剧只有 cash 能装上时开关会被隐藏
-        if (growthCash > 0) {
+        // 任一装上就算可用——不然漫剧只有 cash 能装上时开关会被隐藏。
+        // 两个 key 都必须落台账（mounted 或 skip）：否则台账里是「未登记」，
+        // 面板生效率永远差一项（审计发现的真实缺陷）。
+        if (growthM > 0 || growthCash > 0) {
             dev.gclean.module.HookRegistry.mounted("purify.growth.m");
+        } else {
+            dev.gclean.module.HookRegistry.skip("purify.growth.m", "宿主无此功能（增长条方法不存在）");
+        }
+        if (growthCash > 0) {
+            dev.gclean.module.HookRegistry.mounted("purify.growth.cash");
+        } else {
+            dev.gclean.module.HookRegistry.skip("purify.growth.cash", "宿主无此功能（提现引导条方法不存在）");
         }
 
         return installed;
