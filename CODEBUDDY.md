@@ -5,10 +5,13 @@
 每次 commit message 末尾空一行，必须追加以下尾注，不可省略：
 
 ```
-Co-authored-by: CodeBuddy <noreply@codebuddy.ai>
+Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
-创建 PR 时描述末尾加一行：`🤖 Generated with CodeBuddy`
+（选此邮箱的原因：实测关联 GitHub 账号 `claude`，署名可进贡献者图；
+自定邮箱如 noreply@codebuddy.ai 只显示名字、进不了图。）
+
+创建 PR 时描述末尾加一行：`🤖 Generated with Claude Code`
 
 ### 兜底机制
 

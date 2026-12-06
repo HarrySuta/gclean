@@ -2,4 +2,4 @@
 # 为提交自动追加 Co-authored-by 尾注（项目约定见 CODEBUDDY.md）。
 # 已存在同名尾注时不重复添加（--if-exists doNothing）。
 git interpret-trailers --in-place --if-exists doNothing \
-  --trailer "Co-authored-by: CodeBuddy <noreply@codebuddy.ai>" "$1"
+  --trailer "Co-authored-by: Claude <noreply@anthropic.com>" "$1"
