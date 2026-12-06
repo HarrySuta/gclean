@@ -9,6 +9,7 @@ import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
@@ -171,6 +172,69 @@ public final class UiKit {
             w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(
                     android.graphics.Color.TRANSPARENT));
             int width = (int) (ctx.getResources().getDisplayMetrics().widthPixels * 0.86);
+            w.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        dialog.show();
+    }
+
+    /**
+     * 日志/长文查看弹框：可滚动正文 + 底部「复制 / 关闭」。
+     * 替代「点击即复制」——先能看见内容，再决定复制。
+     */
+    public static void viewer(Context ctx, String title, String content,
+                              String copyLabel, Runnable onCopy) {
+        Palette p = palette(ctx);
+        android.app.Dialog dialog = new android.app.Dialog(ctx);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+
+        LinearLayout box = new LinearLayout(ctx);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackground(round(p.card, dp(ctx, 18)));
+        box.setPadding(dp(ctx, 20), dp(ctx, 18), dp(ctx, 20), dp(ctx, 14));
+
+        box.addView(text(ctx, title, 17, p.title, true));
+
+        ScrollView sv = new ScrollView(ctx);
+        TextView body = text(ctx, content == null || content.isEmpty()
+                ? "（空）" : content, 11, p.sub, false);
+        body.setTextIsSelectable(true);
+        body.setLineSpacing(dp(ctx, 2), 1f);
+        sv.addView(body);
+        int maxH = (int) (ctx.getResources().getDisplayMetrics().heightPixels * 0.5);
+        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, maxH);
+        svLp.topMargin = dp(ctx, 10);
+        svLp.bottomMargin = dp(ctx, 6);
+        box.addView(sv, svLp);
+
+        LinearLayout btns = new LinearLayout(ctx);
+        btns.setOrientation(LinearLayout.HORIZONTAL);
+        btns.setGravity(android.view.Gravity.END);
+
+        TextView neg = text(ctx, "关闭", 13, p.sub, true);
+        neg.setPadding(dp(ctx, 16), dp(ctx, 9), dp(ctx, 16), dp(ctx, 9));
+        neg.setOnClickListener(v -> dialog.dismiss());
+        btns.addView(neg);
+
+        TextView pos = text(ctx, copyLabel, 13, p.chipText, true);
+        pos.setGravity(android.view.Gravity.CENTER);
+        pos.setPadding(dp(ctx, 18), dp(ctx, 9), dp(ctx, 18), dp(ctx, 9));
+        pos.setBackground(round(p.accent, dp(ctx, 10)));
+        pos.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (onCopy != null) {
+                onCopy.run();
+            }
+        });
+        btns.addView(pos);
+        box.addView(btns);
+
+        dialog.setContentView(box);
+        android.view.Window w = dialog.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(
+                    android.graphics.Color.TRANSPARENT));
+            int width = (int) (ctx.getResources().getDisplayMetrics().widthPixels * 0.9);
             w.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
         dialog.show();

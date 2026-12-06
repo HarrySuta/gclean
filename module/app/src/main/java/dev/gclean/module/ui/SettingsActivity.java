@@ -134,8 +134,17 @@ public class SettingsActivity extends Activity {
         scroll.addView(root);
 
         root.addView(UiKit.text(this, "净果 Gclean", 24, mP.title, true));
-        TextView sub = UiKit.text(this, "两个宿主各自独立判定；点运行状态任意一行查看诊断",
-                12, mP.sub, false);
+        // 副标题 = 框架连接信息（已连接 Vector 2.2 / LSPosed x.x / 框架未连接）
+        String fw = SettingsStore.frameworkInfo();
+        String fwLine;
+        if ("未连接".equals(fw)) {
+            fwLine = "框架未连接";
+        } else {
+            // 框架版本串可能很长（build 号/哈希），只留 名称+版本号
+            String[] parts = fw.split(" ");
+            fwLine = "已连接 " + parts[0] + (parts.length > 1 ? " " + parts[1] : "");
+        }
+        TextView sub = UiKit.text(this, fwLine, 12, mP.sub, false);
         sub.setPadding(0, UiKit.dp(this, 6), 0, UiKit.dp(this, 16));
         root.addView(sub);
 
@@ -355,21 +364,23 @@ public class SettingsActivity extends Activity {
                         "知道了", "关闭", () -> {
                         })));
         box.addView(UiKit.divider(this, mP.line));
-        box.addView(diagRow("适配日志", "复制诊断摘要（含每项适配结果）", v -> {
-            copyDiagnostics();
-            toast("适配日志已复制");
-        }));
+        box.addView(diagRow("适配日志", "逐项适配结果（点击查看）", v ->
+                UiKit.viewer(this, "适配日志", diagText(), "复制日志",
+                        () -> toast("已复制"))));
         box.addView(UiKit.divider(this, mP.line));
-        box.addView(diagRow("运行日志", "宿主 files/gclean.log（root 可读）", v -> {
-            copyText("运行日志位置：/data/data/<宿主>/files/gclean.log\n"
-                    + "（MIUI 吞 logcat，模块日志写文件；需 root 或文件管理器查看）");
-            toast("运行日志路径已复制");
-        }));
+        box.addView(diagRow("运行日志", "宿主 files/gclean.log（点击查看）", v ->
+                UiKit.viewer(this, "运行日志", readHostLogs(), "复制日志",
+                        () -> {
+                            copyText(readHostLogs());
+                            toast("已复制");
+                        })));
         box.addView(UiKit.divider(this, mP.line));
-        box.addView(diagRow("LSPosed日志", "管理器里的模块日志（tag=Gclean）", v -> {
-            copyText("LSPosed/Vector → 日志 → 搜索 tag=Gclean");
-            toast("LSPosed 日志路径已复制");
-        }));
+        box.addView(diagRow("LSPosed日志", "框架日志中 Gclean 相关（点击查看）", v ->
+                UiKit.viewer(this, "LSPosed 日志", readLspdLog(), "复制日志",
+                        () -> {
+                            copyText(readLspdLog());
+                            toast("已复制");
+                        })));
         box.addView(UiKit.divider(this, mP.line));
         box.addView(diagToggle("详细调试日志",
                 StatusStore.verboseEnabled(this) ? "开" : "关",
@@ -527,6 +538,62 @@ public class SettingsActivity extends Activity {
 
 
     // ───────────────────────── 诊断信息（与扫描弹窗同源） ─────────────────────────
+
+    // ───────────────────────── 日志读取（root 尽力而为） ─────────────────────────
+
+    /** 以 root 读文件/命令输出；失败返回空串。 */
+    private String readSu(String cmd) {
+        Process pr = null;
+        try {
+            pr = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
+            java.io.BufferedReader r = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(pr.getInputStream(), "UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            char[] buf = new char[8192];
+            int n;
+            long total = 0;
+            while ((n = r.read(buf)) >= 0 && total < 200_000) {
+                sb.append(buf, 0, n);
+                total += n;
+            }
+            r.close();
+            pr.waitFor();
+            return sb.toString();
+        } catch (Throwable t) {
+            return "";
+        } finally {
+            if (pr != null) {
+                pr.destroy();
+            }
+        }
+    }
+
+    /** 两宿主的运行日志（files/gclean.log）。超出上限保尾。 */
+    private String readHostLogs() {
+        String s = readSu("cat /data/data/com.phoenix.read/files/gclean.log 2>/dev/null; "
+                + "echo '===== 红果漫剧 ====='; "
+                + "cat /data/data/com.kylin.read/files/gclean.log 2>/dev/null");
+        if (s.trim().isEmpty()) {
+            return "（读取失败：需要 root 权限，或宿主尚未写日志）";
+        }
+        return tail(s, 60_000);
+    }
+
+    /** 框架日志里的 Gclean 相关行（/data/adb/lspd/log*）。 */
+    private String readLspdLog() {
+        String s = readSu("grep -h -E 'Gclean|gclean' /data/adb/lspd/log /data/adb/lspd/log.old 2>/dev/null");
+        if (s.trim().isEmpty()) {
+            s = readSu("tail -c 20000 /data/adb/lspd/log 2>/dev/null");
+        }
+        if (s.trim().isEmpty()) {
+            return "（读取失败：需要 root 权限，或框架日志为空）";
+        }
+        return tail(s, 40_000);
+    }
+
+    private static String tail(String s, int max) {
+        return s.length() <= max ? s : "…（截断，只保留尾部）\n" + s.substring(s.length() - max);
+    }
 
     private void copyDiagnostics() {
         try {

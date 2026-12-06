@@ -196,7 +196,7 @@ public final class InHostPanel {
         sub.setPadding(dp(a, 20), 0, dp(a, 20), dp(a, 4));
         root.addView(sub);
 
-        // （摘要行「共 N 项·已开 M 项」已删：跨宿主语义混、用户判定为干扰项）
+        // 功能生效率行（挂载口径）：数据源=HookRegistry 台账，与扫描弹窗同源
 
         ScrollView sv = new ScrollView(a);
         LinearLayout list = new LinearLayout(a);
@@ -207,6 +207,8 @@ public final class InHostPanel {
         sv.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         root.addView(sv);
+
+        list.addView(effRow(a, p));
 
         for (UiSchema.Group g : UiSchema.GROUPS) {
             int n = UiSchema.supportedCount(g, a2 -> supported(a, a2));
@@ -578,6 +580,92 @@ public final class InHostPanel {
         root.setBackground(bg);
         root.setClipToOutline(true);
         return root;
+    }
+
+    /**
+     * 功能生效率行：挂载口径（HookRegistry，与扫描弹窗同源）。
+     * 点击弹出逐项明细（已命中 / 已挂载 / 未适配+原因）。
+     */
+    private static View effRow(Activity a, Palette p) {
+        int total = 0;
+        int live = 0;
+        for (String cap : Constants.ALL_CAP_KEYS) {
+            total++;
+            if (HookRegistry.available(cap)) {
+                live++;
+            }
+        }
+        int pct = total == 0 ? 0 : live * 100 / total;
+
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(round(p.surface, dp(a, 18)));
+        card.setPadding(dp(a, 18), dp(a, 14), dp(a, 18), dp(a, 14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(a, 14);
+        card.setLayoutParams(lp);
+
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t = new TextView(a);
+        t.setText("功能生效 " + pct + "%");
+        t.setTextSize(15);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextColor(live == total ? p.text : p.textSecondary);
+        t.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(t);
+        TextView arrow = new TextView(a);
+        arrow.setText("›");
+        arrow.setTextSize(20);
+        arrow.setTextColor(p.textSecondary);
+        row.addView(arrow);
+        card.addView(row);
+
+        TextView d = new TextView(a);
+        d.setText(live + "/" + total + " 项已挂载 · 点击查看明细");
+        d.setTextSize(11);
+        d.setTextColor(p.textSecondary);
+        d.setPadding(0, dp(a, 4), 0, 0);
+        card.addView(d);
+
+        card.setOnClickListener(v -> dev.gclean.module.ui.UiKit.viewer(
+                a, "功能生效明细", effDetail(), "复制", () -> {
+                    android.content.ClipboardManager cm =
+                            (android.content.ClipboardManager) a.getSystemService(
+                                    android.content.Context.CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText(
+                                "gclean-eff", effDetail()));
+                    }
+                    Toast.makeText(a, "已复制", Toast.LENGTH_SHORT).show();
+                }));
+        return card;
+    }
+
+    /** 逐项挂载明细（与扫描弹窗三档口径一致）。 */
+    private static String effDetail() {
+        StringBuilder sb = new StringBuilder();
+        for (String cap : Constants.ALL_CAP_KEYS) {
+            String st = HookRegistry.stateOf(cap);
+            String label = Constants.labelOf(cap);
+            if (HookRegistry.SKIP.equals(st)) {
+                sb.append("未适配 · ").append(label);
+                String r = HookRegistry.reasonOf(cap);
+                if (r != null && !r.isEmpty()) {
+                    sb.append("（").append(r).append("）");
+                }
+            } else if (HookRegistry.HIT.equals(st)) {
+                sb.append("已命中 · ").append(label)
+                        .append(" · 命中 ").append(HookRegistry.hitsOf(cap)).append(" 次");
+            } else {
+                sb.append("已挂载 · ").append(label);
+            }
+            sb.append('\n');
+        }
+        return sb.toString().trim();
     }
 
     private static LinearLayout rowShell(Activity a, String title, String desc, Palette p) {

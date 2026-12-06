@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 模块 App 主题（浅色）：状态栏透明跟随页面（修「顶栏粉色」） -->
+    <!-- 模块 App 主题（浅色）：状态栏/窗口背景与页面背景同色，图标深色。
+         显式着色替代透明方案——透明会被 MIUI 按应用图标色染色（粉色）。 -->
     <style name="Theme.Gclean" parent="android:Theme.DeviceDefault.Light.NoActionBar">
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">#F5F5F7</item>
+        <item name="android:statusBarColor">#F5F5F7</item>
+        <item name="android:navigationBarColor">#F5F5F7</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>
