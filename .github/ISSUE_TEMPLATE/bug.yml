@@ -1,0 +1,49 @@
+name: 缺陷反馈
+description: 功能不生效、崩溃、或行为与预期不符
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 你看到了什么？和预期有什么差别？
+      placeholder: 例如：点击「恢复默认配置」后开关没有回到默认
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 模块版本
+      placeholder: "2-1.1.0"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: 目标应用版本
+      placeholder: "红果短剧 7.4.7.32"
+    validations:
+      required: true
+  - type: input
+    id: framework
+    attributes:
+      label: 框架与系统
+      placeholder: "LSPosed 2.x / Vector 2.2 · Android 12"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开红果短剧
+        2. 进入「我的 → 设置 → 净果设置」
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志
+      description: 模块 App「日志」页的输出，或 `adb logcat -d | grep Gclean`
+      render: shell
