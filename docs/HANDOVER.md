@@ -294,6 +294,24 @@ docs/                    ← 架构说明、功能清单、UI 规范、本文件
 
 MIT。UI 基座及多个 hook 借鉴自 GPL-3.0 项目（SukiSU Nova、mytomato、readguo、hongguo、clear-tomato），**署名与许可声明依法保留**，详见 README 致谢与各源码文件注释。
 
+
 ---
+
+## 八、发布流程（更正 — 之前的描述是错的）
+
+**模块站只读收录仓库，主仓库发 Release 不会被同步。**
+
+| 步骤 | 仓库 | 动作 |
+|---|---|---|
+| 1 | HarrySuta/gclean（主仓库） | 推 main，建 Release（tag VersionCode-VersionName）+ APK。仅 GitHub 展示用 |
+| 2 | Xposed-Modules-Repo/io.github.harrysuta.gclean（收录仓库） | **在这里也要建 Release**（同 tag + APK）—— 模块站从这里读取 |
+| 3 | 收录仓库 | 手动同步 README.md 与 SUMMARY（不会自动），决定模块站展示的描述 |
+
+**铁律**
+
+- 仅编辑/替换 Release 附件 bot 感知不到，**必须新建 Release**。
+- 官方文档：仓库更新触发构建，约 **3 个工作日内**上架展示。
+- 仓库内**不要上传源代码**（官方明确不需要），只需 README.md / SUMMARY / Release。
+- 仓库不完整（incomplete）不会被展示。
 
 *文档生成于 2026-12-10。接手前建议先跑一遍 §5.1 构建 + §5.2 安装，确认环境可用。*
