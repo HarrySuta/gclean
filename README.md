@@ -59,7 +59,22 @@
 
 ## 致谢
 
-UI 基座源自 [SukiSU Nova](https://github.com/SukiSU-Ultra/SukiSU-Ultra)（GPL-3.0），**保留其署名与许可声明**。
+本项目的多个模块直接借鉴了下列开源项目的实现与实测数据，**在此一并致谢**；标注 GPL-3.0 的项目，其署名与许可声明依法保留。
+
+| 项目 | 借鉴内容 | 许可 |
+|---|---|---|
+| [SukiSU Nova](https://github.com/SukiSU-Ultra/SukiSU-Ultra) | UI 基座（整包移植 manager 源码） | GPL-3.0 |
+| `com.tomatocleaner` (mytomato) | 广告弹窗判定名单、`WindowManager` 浮层兜底方案、信息流净化挂点 | GPL-3.0 |
+| FanqieHook | 反环境检测、全屏广告思路、首页信息流广告隐藏 | MIT |
+| `com.wodi.redguotools` (readguo) | 宿主防篡改挂点 | GPL-3.0 |
+| k7767c.zen (ZEN) | 会员权益判定链、暂停位 / 片尾 / 角标广告挂点 | — |
+| hongguo | 界面净化挂点 | GPL-3.0 |
+| clear-tomato | 悬浮球拦截 | GPL-3.0 |
+| DOUX | 首次适配检测的交互流程 | — |
+
+同时感谢 [LSPosed](https://github.com/LSPosed/LSPosed) / [libxposed](https://github.com/libxposed/api) 提供的模块框架。
+
+> 各项目名称以源码注释中的署名为准；如有遗漏或署名需要更正，请开 issue 告知。
 
 ## 许可
 
