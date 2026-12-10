@@ -1,0 +1,86 @@
+# 构建产物
+module/build/
+module/app/build/
+module/.gradle/
+module/local.properties
+
+# 签名私钥，绝不入库
+module/keystore/
+*.jks
+*.keystore
+
+# 大件参考资料（参考项目源码/反编译/APK，均为第三方，版权不属于本项目，不入库）
+refs/
+apk/
+
+# 与本项目无关的嵌套仓库
+dream-hook/
+
+# 离线验证的编译输出
+tools/probe/
+tools/probe-test/
+tools/libxposed/
+
+# 第三方工具/库（可重新下载，体积大）
+tools/bin/
+tools/lib/
+tools/svc101/
+tools/svc101.aar
+tools/apktool_*.jar
+tools/jadx-*.zip
+tools/LICENSE
+tools/README.md
+tools/dl_*.txt
+tools/gclean.conf
+
+# IDE
+.idea/
+*.iml
+
+# 运行期临时文件
+*.log
+shot*.png
+tmp_*.xml
+
+# 审计证据不受日志忽略规则影响
+!docs/audit/evidence/*.log
+
+# 反编译/分析产物（不入库）
+outils_doux/
+doute_src/
+doute_one/
+tmp_doux/
+doute_jadx.*
+outils.out
+outils.err
+build_err.txt
+*build_err.txt
+tmp_service.jar
+
+# 签名材料不入库
+module/keystore/
+
+# 反编译产物/工具包（DOUX 分析，不入库）
+doute.jar
+doute_cfr/
+doute_apk/
+doux_apk/
+doux_apktool.err
+tools/cfr.jar
+tools/dex-tools*
+docs/audit/evidence/mc*.db
+mc.db*
+
+# 发布用 APK 副本
+gclean-*.apk
+
+docs/audit/evidence/*.txt
+
+# 反编译临时产物
+tmp_zen/
+tmp_phoenix/
+tmp_kylin/
+jadx.zip
+
+tmp_sukisu/
+tmp_zen/

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  净果 Gclean · 定稿 —— 赤陶→青绿渐变圆缺 + 鼠尾草细环
+  【尺寸】整体缩放到 0.82 倍（中心 54,54 缩放），
+  让主体不顶满图标框、四周留出呼吸感（用户要求：小一点别顶满）。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+
+    <group
+        android:scaleX="0.82"
+        android:scaleY="0.82"
+        android:pivotX="54"
+        android:pivotY="54">
+
+        <!-- 圆环：纯鼠尾草草 -->
+        <path
+            android:pathData="M54.0,23.3 a30.7,30.7 0 1,0 0,61.4 a30.7,30.7 0 1,0 0,-61.4"
+            android:strokeColor="#FFB3C7B9"
+            android:strokeWidth="2.0"
+            android:fillColor="#00000000" />
+
+        <!-- 主体：渐变圆，右上圆角缺口 -->
+        <path
+            android:pathData="M65.5,34.9 A22.3,22.3 0 1,0 76.2,55.7 L72.2,55.7 A6.7,6.7 0 0,1 65.5,49.0 L65.5,34.9 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="41.53"
+                    android:startY="72.49"
+                    android:endX="66.47"
+                    android:endY="35.51">
+                    <item android:offset="0.00" android:color="#FFE95B35" />
+                    <item android:offset="0.10" android:color="#FFE96537" />
+                    <item android:offset="0.21" android:color="#FFE87A3C" />
+                    <item android:offset="0.29" android:color="#FFE39449" />
+                    <item android:offset="0.38" android:color="#FFDCA95D" />
+                    <item android:offset="0.46" android:color="#FFD4BC76" />
+                    <item android:offset="0.54" android:color="#FFCACB90" />
+                    <item android:offset="0.63" android:color="#FFC3D5A4" />
+                    <item android:offset="0.71" android:color="#FFC0DEB3" />
+                    <item android:offset="0.79" android:color="#FFB8E4C1" />
+                    <item android:offset="0.88" android:color="#FFAEE9CD" />
+                    <item android:offset="1.00" android:color="#FFA8EBD3" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- 左上柔黄高光：补上线性渐变绘不到的那块 -->
+        <path
+            android:pathData="M65.5,34.9 A22.3,22.3 0 1,0 76.2,55.7 L72.2,55.7 A6.7,6.7 0 0,1 65.5,49.0 L65.5,34.9 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="40.0"
+                    android:centerY="40.0"
+                    android:gradientRadius="26.0">
+                    <item android:offset="0.00" android:color="#8CFFE478" />
+                    <item android:offset="0.25" android:color="#5BFFE478" />
+                    <item android:offset="0.50" android:color="#30FFE478" />
+                    <item android:offset="0.75" android:color="#11FFE478" />
+                    <item android:offset="1.00" android:color="#00FFE478" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13+ 主题图标：黑 + alpha，缺口保持镂空 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M54.0,23.3 a30.7,30.7 0 1,0 0,61.4 a30.7,30.7 0 1,0 0,-61.4" android:strokeColor="#FF000000"
+        android:strokeWidth="2.0" android:strokeAlpha="0.45"
+        android:fillColor="#00000000" />
+    <path android:pathData="M65.5,34.9 A22.3,22.3 0 1,0 76.2,55.7 L72.2,55.7 A6.7,6.7 0 0,1 65.5,49.0 L65.5,34.9 Z" android:fillColor="#FF000000" />
+</vector>
