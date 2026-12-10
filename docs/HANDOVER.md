@@ -110,7 +110,7 @@
 | 语言资源 | `zh-rCN` / `zh-rTW` / `zh-rHK` / `en` |
 | 反编译 | apktool（资源）、jadx / CFR（Java）、Frida（动态） |
 | 自动化 | Python 3.12 + uiautomator2（UI 测试）、adb |
-| 设备 | 小米 12S Pro（`2206122SC`），Android 12，Vector 2.2 |
+| 设备 | arm64-v8a 真机，Android 12，Vector 2.2 |
 
 **关于原 SukiSU 底座**
 
