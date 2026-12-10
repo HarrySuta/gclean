@@ -123,15 +123,30 @@
 
 ## 四、GitHub 仓库信息
 
-| 仓库 | 用途 | 分支 | 最新状态 |
+| 仓库 | 用途 | 分支 | 维护方式 |
 |---|---|---|---|
-| **[HarrySuta/gclean](https://github.com/HarrySuta/gclean)** | **主仓库**：源码 + 文档 + Release | `main` | 单一提交历史；Release `2-1.1.0`（含 APK） |
-| **[Xposed-Modules-Repo/io.github.harrysuta.gclean](https://github.com/Xposed-Modules-Repo/io.github.harrysuta.gclean)** | LSPosed 模块站收录仓库 | `main` | 由 XposedBot 自动同步，无需手动维护 |
+| **[HarrySuta/gclean](https://github.com/HarrySuta/gclean)** | **主仓库**：源码 + 文档 | `main` | 手动推代码、维护 README/文档 |
+| **[Xposed-Modules-Repo/io.github.harrysuta.gclean](https://github.com/Xposed-Modules-Repo/io.github.harrysuta.gclean)** | **收录仓库**：LSPosed 模块站唯一数据源 | `main` | **手动维护**（发 Release、同步 README/SUMMARY） |
+
+> ⚠️ **模块站只读收录仓库。主仓库发多少次 Release 都不会同步过去。**
 
 **曾经存在、已删除的**：`HarrySuta/gclean-releases`（多余的发布仓库）、`master` / `audit/converge` 分支、`1-1.0.0` / `pre-audit-20261205` 标签。
 
-**发布流程**：改代码 → 推 `main` → **新建 Release**（tag 必须是 `VersionCode-VersionName`，如 `2-1.1.0`），附 APK。
-⚠️ **仅编辑/替换 Release 附件不会触发 XposedBot 同步**，必须新建 Release。
+### 发布流程（每次发版都要做，共 4 步）
+
+| # | 仓库 | 动作 |
+|---|---|---|
+| 1 | 主仓库 | 推 `main`（代码 + 文档） |
+| 2 | 主仓库 | 建 Release（tag `VersionCode-VersionName`，如 `2-1.1.0`）+ APK —— 仅 GitHub 展示用 |
+| 3 | **收录仓库** | **建同名 Release**（同 tag + APK）—— 模块站从这里读取 |
+| 4 | **收录仓库** | **手动同步 `README.md` 与 `SUMMARY`**（不会自动），它们决定模块站展示的描述 |
+
+**铁律**
+
+- 仅编辑/替换 Release 附件，bot 感知不到 —— **必须新建 Release**。
+- 仓库内**不要上传源代码**（官方明确不需要），只需 `README.md` / `SUMMARY` / Release + APK。
+- 仓库不完整（incomplete）不会被展示。
+- 官方文档：仓库更新自动触发构建，**约 3 个工作日内**上架展示（版本号刷新有延迟，README/SUMMARY 即时生效）。
 
 ---
 
@@ -205,7 +220,7 @@ adb shell pm install -r -g /data/local/tmp/gclean.apk
 
 ### 6.2 计划中的新功能
 
-> 以下为提出但**尚未开始**的功能，无现有代码或设计。
+> 以下为提出但**尚未开始**的功能，无现有代码、设计或挂点。若要实现，需要先在红果里定位对应的交互入口。
 
 - 自定义剪刀石头布
 - 自定义骰子
@@ -248,7 +263,9 @@ adb shell pm install -r -g /data/local/tmp/gclean.apk
 - `UpdateManager`（更新提示）
 - `WindowManagerGlobal.addView`（浮层兜底，不依赖宿主类名）
 
-### 7.3 LSPosed 收录标准（5 条硬性）
+### 7.3 LSPosed 收录标准
+
+**硬性要求（缺一不可）**
 
 | # | 要求 | 我们 |
 |---|---|---|
@@ -256,9 +273,23 @@ adb shell pm install -r -g /data/local/tmp/gclean.apk
 | 2 | 描述非空（= 模块显示名） | 「净果 Gclean」 |
 | 3 | ≥1 个有效 Release | `2-1.1.0` |
 | 4 | Release 含 ≥1 APK | 有 |
-| 5 | Tag = `VersionCode-VersionName` | `2-1.1.0` |
+| 5 | Tag = `[version code]-[version name]` | `2-1.1.0` |
 
-来源：`github.com/Xposed-Modules-Repo` 组织页。
+**仓库内必须有的元数据文件**
+
+| 文件 | 作用 | 我们 |
+|---|---|---|
+| `README.md` | 模块完整描述 | ✅ |
+| `SUMMARY` | 摘要，**显示在首页** | ✅ |
+| `SOURCE_URL` | 源码链接 | ✅ |
+
+**Application ID 规则**：反向域名必须是自己拥有的域名（需 TXT 记录验证），或用 `io.github.{username}` 前缀。我们用后者。
+
+**其他**
+
+- 仓库内**不要上传源代码**。
+- Repository Description **无法通过 API 更新**，必须在浏览器手动改。
+- 来源：`github.com/Xposed-Modules-Repo` 组织页 + `Xposed-Modules-Repo/submission`。
 
 ### 7.4 架构铁律（踩过的坑，勿重复）
 
@@ -297,21 +328,4 @@ MIT。UI 基座及多个 hook 借鉴自 GPL-3.0 项目（SukiSU Nova、mytomato�
 
 ---
 
-## 八、发布流程（更正 — 之前的描述是错的）
-
-**模块站只读收录仓库，主仓库发 Release 不会被同步。**
-
-| 步骤 | 仓库 | 动作 |
-|---|---|---|
-| 1 | HarrySuta/gclean（主仓库） | 推 main，建 Release（tag VersionCode-VersionName）+ APK。仅 GitHub 展示用 |
-| 2 | Xposed-Modules-Repo/io.github.harrysuta.gclean（收录仓库） | **在这里也要建 Release**（同 tag + APK）—— 模块站从这里读取 |
-| 3 | 收录仓库 | 手动同步 README.md 与 SUMMARY（不会自动），决定模块站展示的描述 |
-
-**铁律**
-
-- 仅编辑/替换 Release 附件 bot 感知不到，**必须新建 Release**。
-- 官方文档：仓库更新触发构建，约 **3 个工作日内**上架展示。
-- 仓库内**不要上传源代码**（官方明确不需要），只需 README.md / SUMMARY / Release。
-- 仓库不完整（incomplete）不会被展示。
-
-*文档生成于 2026-12-10。接手前建议先跑一遍 §5.1 构建 + §5.2 安装，确认环境可用。*
+*文档生成于 2026-12-10，最近更新：修正发布流程与 LSPosed 收录标准。*
