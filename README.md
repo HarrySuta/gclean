@@ -1,14 +1,10 @@
 # 净果 Gclean
 
-红果短剧的中插广告拦截模块，基于 **LSPosed（libxposed API 102）**。
+红果短剧的中插广告拦截模块，基于 LSPosed（libxposed API 102）。
 
-只拦你没主动触发的广告（切集插播、暂停位、开屏等），不碰你主动点的激励视频与金币入口。
-
-<div align="center">
+拦截范围：切集插播、暂停位、片尾、角标、开屏、信息流等非用户触发的广告。激励视频与金币入口不在拦截范围内。
 
 [下载 APK](https://github.com/HarrySuta/gclean/releases/latest) · [模块站](https://modules.lsposed.org/module/io.github.harrysuta.gclean) · [问题反馈](https://github.com/HarrySuta/gclean/issues)
-
-</div>
 
 ## 特性
 
