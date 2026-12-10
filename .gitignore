@@ -84,3 +84,9 @@ jadx.zip
 
 tmp_sukisu/
 tmp_zen/
+
+# 签名凭据（禁止入库）
+signing.properties
+module/keystore/
+*.jks
+*.keystore
