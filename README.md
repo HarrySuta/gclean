@@ -2,7 +2,7 @@
 
 红果短剧的中插广告拦截模块，基于 LSPosed（libxposed API 102）。
 
-拦截范围：切集插播、暂停位、片尾、角标、开屏、信息流等非用户触发的广告。激励视频与金币入口不在拦截范围内。
+拦截范围：切集插播、暂停位、片尾、角标、开屏、信息流等非用户触发的广告，以及红包、金币挂件等界面推广元素。激励视频是用户主动点击的，不拦截。
 
 [下载 APK](https://github.com/HarrySuta/gclean/releases/latest) · [模块站](https://modules.lsposed.org/module/io.github.harrysuta.gclean) · [问题反馈](https://github.com/HarrySuta/gclean/issues)
 
@@ -55,22 +55,11 @@
 
 ## 致谢
 
-本项目的多个模块直接借鉴了下列开源项目的实现与实测数据，**在此一并致谢**；标注 GPL-3.0 的项目，其署名与许可声明依法保留。
+借鉴了多个开源项目的实现与实测数据：[SukiSU Nova](https://github.com/SukiSU-Ultra/SukiSU-Ultra)（UI 基座）、mytomato（弹窗判定、浮层兜底、净化挂点）、FanqieHook（反检测、全屏与信息流广告）、readguo（防篡改）、ZEN（会员链、暂停位/片尾/角标挂点）、hongguo（净化挂点）、clear-tomato（悬浮球）、DOUX（适配检测流程）。
 
-| 项目 | 借鉴内容 | 许可 |
-|---|---|---|
-| [SukiSU Nova](https://github.com/SukiSU-Ultra/SukiSU-Ultra) | UI 基座（整包移植 manager 源码） | GPL-3.0 |
-| `com.tomatocleaner` (mytomato) | 广告弹窗判定名单、`WindowManager` 浮层兜底方案、信息流净化挂点 | GPL-3.0 |
-| FanqieHook | 反环境检测、全屏广告思路、首页信息流广告隐藏 | MIT |
-| `com.wodi.redguotools` (readguo) | 宿主防篡改挂点 | GPL-3.0 |
-| k7767c.zen (ZEN) | 会员权益判定链、暂停位 / 片尾 / 角标广告挂点 | — |
-| hongguo | 界面净化挂点 | GPL-3.0 |
-| clear-tomato | 悬浮球拦截 | GPL-3.0 |
-| DOUX | 首次适配检测的交互流程 | — |
+框架：[LSPosed](https://github.com/LSPosed/LSPosed) / [libxposed](https://github.com/libxposed/api)。
 
-同时感谢 [LSPosed](https://github.com/LSPosed/LSPosed) / [libxposed](https://github.com/libxposed/api) 提供的模块框架。
-
-> 各项目名称以源码注释中的署名为准；如有遗漏或署名需要更正，请开 issue 告知。
+标注 GPL-3.0 的项目（SukiSU Nova、mytomato、readguo、hongguo、clear-tomato），其署名与许可声明依法保留；具体借鉴内容见各源码文件注释。
 
 ## 许可
 
